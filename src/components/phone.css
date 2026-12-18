@@ -1,0 +1,59 @@
+.phone-canvas {
+  position: relative;
+  isolation: isolate;
+  container-type: size;
+  width: 100%;
+  height: 100%;
+}
+.phone-canvas > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.phone-canvas .device-poster {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: min(94cqh, 168cqw);
+  aspect-ratio: 71.5 / 149.6;
+  transform: translate(-50%, -50%);
+  border-radius: 16.4% / 7.84%;
+  background: linear-gradient(120deg, #7a8896, #f1f7fa 16%, #596770 30%, #a5b5c5 63%, #f7fbff 90%, #636b75);
+  box-shadow: inset 0 0 0 1px #b1c0cc;
+  overflow: hidden;
+  pointer-events: none;
+}
+.phone-canvas .device-poster::before {
+  content: '';
+  position: absolute;
+  inset: 0.82% 1.7%;
+  background: #07090e;
+  border-radius: 15.2% / 7.3%;
+}
+.phone-canvas .device-poster img {
+  position: absolute;
+  left: 3.6%;
+  top: 1.9%;
+  height: 96.2%;
+  width: 92.8%;
+  border-radius: 13.7% / 6.3%;
+}
+.phone-canvas .device-poster::after {
+  content: '';
+  position: absolute;
+  top: 3.48%;
+  left: 35.7%;
+  width: 28.6%;
+  height: 3.72%;
+  border-radius: 99px;
+  background: radial-gradient(circle at 85% 50%, #182541, #050912 8%, #030407 12%);
+}
+.phone-canvas[data-render='webgl'] > canvas {
+  opacity: 1;
+}
+.phone-canvas[data-render='webgl'] .device-poster {
+  visibility: hidden;
+}
