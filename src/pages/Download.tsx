@@ -113,7 +113,12 @@ export default function Download() {
         <div className="container ed-get-grid">
           <div className="ed-get-copy">
             <div className="ed-identity">
-              <img src="/media/brand/app-icon.png" width="66" height="66" alt="" />
+              <img
+                src={`${import.meta.env.BASE_URL}media/brand/app-icon.png`}
+                width="66"
+                height="66"
+                alt=""
+              />
               <div>
                 <strong>TOVA</strong>
                 <span>{zh ? 'AI 空间助手' : 'AI spatial assistant'}</span>

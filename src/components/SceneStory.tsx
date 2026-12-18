@@ -226,8 +226,11 @@ export default function SceneStory() {
           aria-hidden="true"
         >
           <picture className="poster">
-            <source media="(max-width: 760px)" srcSet={'/media/scenes/' + scene.id + '-mobile.webp'} />
-            <img src={'/media/scenes/' + scene.id + '-desktop.webp'} alt="" />
+            <source
+              media="(max-width: 760px)"
+              srcSet={`${import.meta.env.BASE_URL}media/scenes/${scene.id}-mobile.webp`}
+            />
+            <img src={`${import.meta.env.BASE_URL}media/scenes/${scene.id}-desktop.webp`} alt="" />
           </picture>
           <Suspense fallback={null}>
             <SpatialCanvas scene={index} findActive={finding} active={busy} retreat={reveal} />

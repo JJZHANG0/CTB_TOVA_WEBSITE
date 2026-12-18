@@ -395,7 +395,7 @@ function readWave(name: string) {
   if (!waveCache.has(name)) {
     waveCache.set(
       name,
-      fetch(`/media/voice/${name}.mp3`)
+      fetch(`${import.meta.env.BASE_URL}media/voice/${name}.mp3`)
         .then(async (response) => {
           if (!response.ok) return previewWave
           const decoder = new OfflineAudioContext(1, 1, 24000)

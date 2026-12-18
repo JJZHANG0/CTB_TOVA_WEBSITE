@@ -29,7 +29,7 @@ const shots = {
     'Settings for voice, perception, stride estimates and privacy',
   ],
 }
-const shotURL = (view: PhoneView) => '/media/app/' + shots[view][0] + '.png'
+const shotURL = (view: PhoneView) => `${import.meta.env.BASE_URL}media/app/${shots[view][0]}.png`
 
 // Millimetres. Separate corner and edge radii keep the sidewall straight
 // even though the face has much larger, rounded corners.

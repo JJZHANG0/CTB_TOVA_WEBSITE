@@ -35,7 +35,7 @@ export function useSpeech(text: string, language: 'zh' | 'en') {
       setState('unavailable')
     }
     if (file) {
-      const player = new Audio('/media/voice/' + file + '.mp3')
+      const player = new Audio(`${import.meta.env.BASE_URL}media/voice/${file}.mp3`)
       audio.current = player
       player.onended = stop
       player.onerror = failed

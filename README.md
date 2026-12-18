@@ -1,10 +1,14 @@
 # TOVA 空间智能产品网站
 
+[在线访问 TOVA](https://jjzhang0.github.io/CTB_TOVA_WEBSITE/) · [查看部署记录](https://github.com/JJZHANG0/CTB_TOVA_WEBSITE/actions/workflows/pages.yml)
+
 这是一个中英双语的 React、TypeScript 和 Three.js 网站。源代码、原始品牌素材、iOS 截图、普通话录音、本机预览工具和已构建的网页都在交付包中。解压后保留目录结构。
 
 ## 先看成品
 
-在这台 Mac 上双击 `双击预览 TOVA.command`。脚本用系统 Python 3 启动只监听本机的临时 HTTP 服务，浏览器会自动打开页面。保持终端窗口开启，用 Control + C 停止服务。其他系统安装 Python 3 后可以在项目目录运行 `python3 scripts/preview.py`。预览使用 `dist/` 中的构建结果，不依赖 npm。请通过 HTTP 打开站点，直接在文件管理器中打开 HTML 无法正确加载根路径资源。
+从仓库克隆的源码不包含构建产物，请先按下方步骤安装依赖并运行 `npm run build`。使用含 `dist/` 的本地交付包时可以直接预览。
+
+在 Mac 上双击 `双击预览 TOVA.command`。脚本用系统 Python 3 启动只监听本机的临时 HTTP 服务，浏览器会自动打开页面。保持终端窗口开启，用 Control + C 停止服务。其他系统安装 Python 3 后可以在项目目录运行 `python3 scripts/preview.py`。预览使用 `dist/` 中的构建结果，不依赖 npm。请通过 HTTP 打开站点，直接在文件管理器中打开 HTML 无法正确加载根路径资源。
 
 ## 本地开发
 
@@ -41,9 +45,15 @@ npm run preview
 - `src/scene/` 包含空间表面采样、行人关节、GLSL 点云和光学扩散。桌面车站约 35.6 万个点，移动端约 18.2 万个点。其余场景在选择后按需生成。后台或离开视口时暂停，低帧率时下调分辨率。无 WebGL 2 时展示项目提供的 WebP，仍可切换场景、阅读和试听。
 - 在开发者工具中可用 `window.__TOVA_STATS__` 查看正在渲染的点数、绘制调用和采样帧率。访问 `/?capture=1&t=0.05` 可固定镜头便于截图核对。
 
-## 部署与正式下载
+## GitHub Pages
 
-将 `dist/` 内的文件和目录原样上传到静态网站域名的根目录，保留 `assets/`、`media/` 和三个路由目录。使用 HTTPS，正确提供 JavaScript、CSS、WebP、PNG 和 MP3 文件类型，建议开启音频字节范围请求。静态服务器需支持目录首页或将页面路径回退到 `/index.html`。例如 Nginx 可配置 `try_files $uri $uri/ /index.html`。若要部署到域名子目录，需要一起调整 Vite base、路由 basename 与以斜杠开头的媒体路径。
+向 `main` 推送后，GitHub Actions 会安装锁定依赖、运行 ESLint、执行生产构建并发布 `dist/`。也可以在仓库的 Actions 页面手动运行 `Publish TOVA to GitHub Pages`。Pages 的发布来源为 GitHub Actions。
+
+构建步骤从 GitHub Pages 获取站点子路径。要在本机复现相同的子路径构建，可运行 `VITE_BASE_PATH=/CTB_TOVA_WEBSITE/ npm run build` 和 `VITE_BASE_PATH=/CTB_TOVA_WEBSITE/ npm run preview`，然后在预览服务器打开 `/CTB_TOVA_WEBSITE/`。本机双击脚本使用根路径版本，运行 `npm run build` 即可恢复。
+
+## 其他静态部署与正式下载
+
+将 `dist/` 内的文件和目录原样上传到静态网站域名的根目录，保留 `assets/`、`media/` 和三个路由目录。使用 HTTPS，正确提供 JavaScript、CSS、WebP、PNG 和 MP3 文件类型，建议开启音频字节范围请求。静态服务器需支持目录首页或将页面路径回退到 `/index.html`。例如 Nginx 可配置 `try_files $uri $uri/ /index.html`。部署到其他子目录时，构建前将 `VITE_BASE_PATH` 设为对应的子路径。
 
 当前不提供公开安装地址。获得实际 TestFlight 或 App Store 链接后，在 `src/config.ts` 中填写 `DOWNLOAD_URL`，核对设备支持、隐私说明和发布状态，再运行 `npm run build`。清空地址即可恢复仅演示状态。
 
