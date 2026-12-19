@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { useSettings } from '../context/SettingsContext'
 import './phone.css'
 
-export type PhoneView = 'home' | 'depth' | 'safety' | 'settings'
+export type PhoneView = 'home' | 'depth' | 'safety' | 'settings' | 'walking'
 type PhoneProps = { view: PhoneView; className?: string; reveal?: number }
 type Presentation = { view: PhoneView; reveal: number; still: boolean }
 
@@ -23,10 +23,15 @@ const shots = {
     '锁屏防误触开启，仍在采集画面和播报环境变化',
     'Touch protection active while the camera and environmental alerts remain on',
   ],
+  walking: [
+    'walking',
+    '首次使用时可选填年龄段、性别和身高，预览步长和门口的估计步数，也可以跳过',
+    'Optional first-launch questions about age range, sex and height, with a step length and doorway example',
+  ],
   settings: [
     'settings',
     '设置，包含语音、感知、步数估算及隐私选项',
-    'Settings for voice, perception, stride estimates and privacy',
+    'Settings for voice, perception, step estimates and privacy',
   ],
 }
 const shotURL = (view: PhoneView) => `${import.meta.env.BASE_URL}media/app/${shots[view][0]}.png`

@@ -17,6 +17,7 @@ import { Link } from 'react-router'
 import { useSettings } from '../context/SettingsContext'
 import { helloTranscript, scenes, uncertainTranscript, type Localized } from '../data/content'
 import { useSpeech, type SpeechState } from '../hooks/useSpeech'
+import StepTrial from '../components/StepTrial'
 import type { MovementMode } from '../components/DynamicsCanvas'
 import './features.css'
 
@@ -764,12 +765,13 @@ function Depth() {
                   ? '只看到一侧门框时，暂不报告距离。'
                   : 'No distance is reported when only one side is visible.'
                 : zh
-                  ? '每步按 65 厘米估算，仅对应水平直线距离。'
-                  : 'Based on 65 cm per step in a straight horizontal line.'}
+                  ? '这段原声按每步 65 厘米估算，仅对应水平直线距离。'
+                  : 'This audio example uses 65 cm per step over a straight, horizontal distance.'}
             </p>
           </div>
           <SpeechSample key={condition} transcript={condition ? uncertainTranscript : scenes[1].transcript} />
         </div>
+        {condition === 0 && <StepTrial zh={zh} />}
       </div>
     </section>
   )

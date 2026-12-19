@@ -10,6 +10,7 @@ const PhoneCanvas = lazy(() => import('../components/PhoneCanvas'))
 
 const screens: { id: PhoneView; zh: string; en: string }[] = [
   { id: 'home', zh: '空间助手', en: 'Spatial assistant' },
+  { id: 'walking', zh: '首次步长设置', en: 'Step length setup' },
   { id: 'depth', zh: '深度相机', en: 'Depth camera' },
   { id: 'safety', zh: '防误触感知', en: 'Touch protection' },
   { id: 'settings', zh: '设置', en: 'Settings' },
@@ -203,11 +204,11 @@ export default function Download() {
               </p>
             </li>
             <li>
-              <h3>{zh ? '按需要设置语音' : 'Set up speech'}</h3>
+              <h3>{zh ? '设置步长和语音' : 'Set up steps and speech'}</h3>
               <p>
                 {zh
-                  ? '阅读权限和数据使用说明，按测试指引完成设置，熟悉如何打断播报和打开安静模式。'
-                  : 'Review permissions and data use, then follow the setup guide. Practise interrupting speech and switching to quiet mode.'}
+                  ? '首次打开可估算步长，也可以跳过，之后在「设置 → 步数估算」里修改。阅读权限说明，再试试打断播报或打开安静模式。'
+                  : 'Estimate your step length at first launch or skip it and adjust it later in Settings. Review permissions, then try interrupting speech or switching to quiet mode.'}
               </p>
             </li>
             <li>
