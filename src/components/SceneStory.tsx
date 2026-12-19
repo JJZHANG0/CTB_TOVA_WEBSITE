@@ -238,9 +238,24 @@ export default function SceneStory() {
           <picture className="poster">
             <source
               media="(max-width: 760px)"
+              type="image/avif"
+              srcSet={`${import.meta.env.BASE_URL}media/scenes/${scene.id}-mobile.avif`}
+            />
+            <source
+              media="(max-width: 760px)"
+              type="image/webp"
               srcSet={`${import.meta.env.BASE_URL}media/scenes/${scene.id}-mobile.webp`}
             />
-            <img src={`${import.meta.env.BASE_URL}media/scenes/${scene.id}-desktop.webp`} alt="" />
+            <source
+              type="image/avif"
+              srcSet={`${import.meta.env.BASE_URL}media/scenes/${scene.id}-desktop.avif`}
+            />
+            <img
+              src={`${import.meta.env.BASE_URL}media/scenes/${scene.id}-desktop.webp`}
+              alt=""
+              decoding="async"
+              fetchPriority={index === 0 ? 'high' : undefined}
+            />
           </picture>
           <Suspense fallback={null}>
             <SpatialCanvas scene={index} findActive={finding} active={busy} retreat={reveal} />

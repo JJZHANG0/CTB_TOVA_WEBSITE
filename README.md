@@ -57,7 +57,7 @@ npm run preview
 
 ## 其他静态部署与正式下载
 
-将 `dist/` 内的文件和目录原样上传到静态网站域名的根目录，保留 `assets/`、`media/` 和三个路由目录。使用 HTTPS，正确提供 JavaScript、CSS、WebP、PNG 和 MP3 文件类型，建议开启音频字节范围请求。静态服务器需支持目录首页或将页面路径回退到 `/index.html`。例如 Nginx 可配置 `try_files $uri $uri/ /index.html`。部署到其他子目录时，构建前将 `VITE_BASE_PATH` 设为对应的子路径。
+将 `dist/` 内的文件和目录原样上传到静态网站域名的根目录，保留 `assets/`、`media/` 和三个路由目录。使用 HTTPS，正确提供 JavaScript、CSS、WebP、AVIF、SVG、PNG 和 MP3 文件类型，建议开启音频字节范围请求。静态服务器需支持目录首页或将页面路径回退到 `/index.html`。例如 Nginx 可配置 `try_files $uri $uri/ /index.html`。部署到其他子目录时，构建前将 `VITE_BASE_PATH` 设为对应的子路径。
 
 当前不提供公开安装地址。获得实际 TestFlight 或 App Store 链接后，在 `src/config.ts` 中填写 `DOWNLOAD_URL`，核对设备支持、隐私说明和发布状态，再运行 `npm run build`。清空地址即可恢复仅演示状态。
 

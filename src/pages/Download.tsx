@@ -43,7 +43,7 @@ function PhonePreview() {
           ))}
         </svg>
         <Suspense fallback={null}>
-          <PhoneCanvas view={current.id} />
+          <PhoneCanvas view={current.id} priority />
         </Suspense>
       </div>
       <figcaption>
@@ -115,7 +115,7 @@ export default function Download() {
           <div className="ed-get-copy">
             <div className="ed-identity">
               <img
-                src={`${import.meta.env.BASE_URL}media/brand/app-icon.png`}
+                src={`${import.meta.env.BASE_URL}media/brand/app-icon-192.webp`}
                 width="66"
                 height="66"
                 alt=""

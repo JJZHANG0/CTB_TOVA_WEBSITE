@@ -4,7 +4,7 @@ import { useSettings } from '../context/SettingsContext'
 import './phone.css'
 
 export type PhoneView = 'home' | 'depth' | 'safety' | 'settings' | 'walking'
-type PhoneProps = { view: PhoneView; className?: string; reveal?: number }
+type PhoneProps = { view: PhoneView; className?: string; reveal?: number; priority?: boolean }
 type Presentation = { view: PhoneView; reveal: number; still: boolean }
 
 const shots = {
@@ -34,7 +34,10 @@ const shots = {
     'Settings for voice, perception, step estimates and privacy',
   ],
 }
-const shotURL = (view: PhoneView) => `${import.meta.env.BASE_URL}media/app/${shots[view][0]}.png`
+const shotBase = (view: PhoneView) => `${import.meta.env.BASE_URL}media/app/${shots[view][0]}`
+const shotURL = (view: PhoneView, width = 720) => `${shotBase(view)}-${width}.webp`
+const shotSrcSet = (view: PhoneView) =>
+  [360, 540, 720].map((width) => `${shotURL(view, width)} ${width}w`).join(', ')
 
 // Millimetres. Separate corner and edge radii keep the sidewall straight
 // even though the face has much larger, rounded corners.
@@ -416,7 +419,7 @@ function mountDevice(host: HTMLDivElement, canvas: HTMLCanvasElement, initial: P
   }
 }
 
-export default function PhoneCanvas({ view, className = '', reveal = 1 }: PhoneProps) {
+export default function PhoneCanvas({ view, className = '', reveal = 1, priority = false }: PhoneProps) {
   const hostRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const { reducedMotion, language } = useSettings()
@@ -454,7 +457,15 @@ export default function PhoneCanvas({ view, className = '', reveal = 1 }: PhoneP
   return (
     <div className={`phone-canvas ${className}`} ref={hostRef} role="img" aria-label={alt}>
       <div className="device-poster" aria-hidden="true">
-        <img src={shotURL(view)} alt="" loading="lazy" decoding="async" />
+        <img
+          src={shotURL(view)}
+          srcSet={shotSrcSet(view)}
+          sizes="(max-width: 760px) 190px, 360px"
+          alt=""
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
+          decoding="async"
+        />
       </div>
       <canvas ref={canvasRef} aria-hidden="true" />
     </div>
