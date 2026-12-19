@@ -20,7 +20,6 @@ const team: Member[] = [
   { id: 'member-6', nameZh: '成员 06', nameEn: 'Member 06', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
 ]
 
-const FLIP_MS = 720
 const AUTO_SWING_VELOCITY = 2.24
 const MAX_ANGLE = 1.02
 const MAX_STRETCH = 64
@@ -66,7 +65,6 @@ function Badge({
   const zh = language === 'zh'
   const swing = useRef<HTMLDivElement>(null)
   const drop = useRef<HTMLDivElement>(null)
-  const autoSwingTimer = useRef<number | undefined>(undefined)
   const state = useRef<SwingState>({
     angle: 0,
     velocity: 0,
@@ -91,12 +89,6 @@ function Badge({
     suppressClick: false,
   })
   const base = `${import.meta.env.BASE_URL}media/team/${member.id}`
-
-  const clearAutoSwing = () => {
-    if (autoSwingTimer.current === undefined) return
-    window.clearTimeout(autoSwingTimer.current)
-    autoSwingTimer.current = undefined
-  }
 
   const applyPose = () => {
     const current = state.current
@@ -200,7 +192,6 @@ function Badge({
 
   useEffect(() => {
     if (!reducedMotion) return
-    clearAutoSwing()
     const current = state.current
     cancelAnimationFrame(current.frame)
     current.frame = 0
@@ -217,9 +208,6 @@ function Badge({
   useEffect(
     () => () => {
       cancelAnimationFrame(state.current.frame)
-      if (autoSwingTimer.current !== undefined) {
-        window.clearTimeout(autoSwingTimer.current)
-      }
     },
     [],
   )
@@ -230,7 +218,6 @@ function Badge({
     const rig = swing.current
     const stage = rig?.parentElement
     if (!rig || !stage) return
-    clearAutoSwing()
     const current = state.current
     if (current.frame) cancelAnimationFrame(current.frame)
     current.frame = 0
@@ -324,19 +311,14 @@ function Badge({
       return
     }
     onFlip()
-    clearAutoSwing()
     if (reducedMotion) return
 
-    // Wait for the 3D flip to settle, then give the badge a decaying pendulum swing.
+    // The lanyard swings and twists in sync with the flip itself, then keeps
+    // decaying into a calm pendulum instead of starting only after the turn.
     const direction = flipped ? -1 : 1
-    autoSwingTimer.current = window.setTimeout(() => {
-      autoSwingTimer.current = undefined
-      const latest = state.current
-      if (latest.dragging) return
-      latest.velocity = direction * AUTO_SWING_VELOCITY
-      latest.stretchVelocity = 22
-      startSwing()
-    }, FLIP_MS)
+    current.velocity = direction * AUTO_SWING_VELOCITY
+    current.stretchVelocity = 22
+    startSwing()
   }
 
   const name = zh ? member.nameZh : member.nameEn
