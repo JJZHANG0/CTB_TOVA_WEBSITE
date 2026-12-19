@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowRight, Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import { useSettings } from '../context/SettingsContext'
+import TeamBadges from '../components/TeamBadges'
 import './editorial.css'
 const research = [
   [
@@ -318,7 +319,7 @@ export default function About() {
           </ol>
         </div>
       </section>
-      <section className="ed-band ed-ink">
+      <section className="ed-band ed-ink" id="team">
         <div className="container ed-columns">
           <div>
             <p className="ed-kicker" lang="en">
@@ -338,6 +339,9 @@ export default function About() {
                 : 'Researchers and designers lead interviews and shape the accessible voice experience. Engineers connect vision, depth and speech on iPhone. Together, we design controlled tests and document where the system still gets things wrong.'}
             </p>
           </div>
+        </div>
+        <div className="container">
+          <TeamBadges />
         </div>
       </section>
       <section
