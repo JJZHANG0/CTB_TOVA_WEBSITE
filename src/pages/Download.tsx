@@ -1,7 +1,8 @@
 import { lazy, Suspense, useState } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpRight, ChevronLeft, ChevronRight, Plus, AudioLines } from 'lucide-react'
 import { Link } from 'react-router'
-import type { PhoneView } from '../components/PhoneCanvas'
+import type { PhoneView } from '../components/phoneShots'
+import PhonePoster from '../components/PhonePoster'
 import { DOWNLOAD_URL } from '../config'
 import { useSettings } from '../context/SettingsContext'
 import './editorial.css'
@@ -20,11 +21,18 @@ function PhonePreview() {
   const { language } = useSettings()
   const zh = language === 'zh'
   const [active, setActive] = useState(0)
+  const [show3d, setShow3d] = useState(false)
   const select = (delta: number) => setActive((p) => (p + delta + screens.length) % screens.length)
   const current = screens[active]
 
   return (
-    <figure className="ed-device" id="demo">
+    <figure
+      className="ed-device"
+      id="demo"
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse') setShow3d(true)
+      }}
+    >
       <div className="ed-render">
         <svg className="ed-wave" viewBox="0 0 800 400" fill="none" stroke="#76e6dd" aria-hidden="true">
           {Array.from({ length: 44 }, (_, i) => (
@@ -42,9 +50,13 @@ function PhonePreview() {
             />
           ))}
         </svg>
-        <Suspense fallback={null}>
-          <PhoneCanvas view={current.id} priority />
-        </Suspense>
+        {show3d ? (
+          <Suspense fallback={<PhonePoster view={current.id} priority />}>
+            <PhoneCanvas view={current.id} priority />
+          </Suspense>
+        ) : (
+          <PhonePoster view={current.id} priority />
+        )}
       </div>
       <figcaption>
         <button

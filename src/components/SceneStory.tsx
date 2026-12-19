@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { scenes } from '../data/content'
 import { useSettings } from '../context/SettingsContext'
 import { useSpeech } from '../hooks/useSpeech'
-import type { PhoneView } from './PhoneCanvas'
+import type { PhoneView } from './phoneShots'
 import './story.css'
 
 const SpatialCanvas = lazy(() => import('./SpatialCanvas'))
