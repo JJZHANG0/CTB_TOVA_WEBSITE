@@ -394,6 +394,200 @@
   text-align: center;
 }
 
+.team-photo-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 520;
+  display: grid;
+  place-items: center;
+  padding: clamp(22px, 5vh, 52px) clamp(16px, 5vw, 56px);
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.3s ease,
+    visibility 0s linear 0.44s;
+}
+
+.team-photo-layer.is-open {
+  visibility: visible;
+  pointer-events: auto;
+  opacity: 1;
+  transition:
+    opacity 0.26s ease,
+    visibility 0s linear 0s;
+}
+
+.team-photo-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(80% 70% at 50% 42%, #0c294380, transparent 70%),
+    #030b16d1;
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+
+.team-photo-print {
+  position: relative;
+  z-index: 1;
+  width: min(880px, 86vw);
+  margin: 0;
+  padding: clamp(9px, 1vw, 14px) clamp(9px, 1vw, 14px) 0;
+  border-radius: 5px;
+  background: #f4f3ee;
+  box-shadow:
+    0 42px 100px #000000b8,
+    0 8px 22px #00000085,
+    0 0 0 1px #ffffff38;
+  opacity: 0;
+  transform: translate3d(0, -30vh, 0) scale(0.64) rotate(-2.2deg);
+  transform-origin: 50% 0%;
+  transition:
+    opacity 0.26s ease,
+    transform 0.32s ease;
+  will-change: transform, opacity;
+}
+
+.team-photo-layer.is-open .team-photo-print {
+  opacity: 1;
+  animation: team-photo-pull 0.64s cubic-bezier(0.2, 0.82, 0.22, 1) both;
+}
+
+@keyframes team-photo-pull {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -38vh, 0) scale(0.6) rotate(-2.4deg);
+  }
+  56% {
+    opacity: 1;
+    transform: translate3d(0, 1.6vh, 0) scale(1.018) rotate(0.7deg);
+  }
+  78% {
+    transform: translate3d(0, -0.5vh, 0) scale(0.994) rotate(-0.65deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(-0.45deg);
+  }
+}
+
+.team-photo-print img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 2px;
+  background: #dfe3e6;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.team-photo-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(10px, 1.1vw, 14px) 4px clamp(12px, 1.3vw, 16px);
+  color: #0a2038;
+  font-size: calc(clamp(11px, 0.95vw, 13px) * var(--font-scale, 1));
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+}
+
+.team-photo-caption span:first-child {
+  flex: 0 0 auto;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.team-photo-caption span:last-child {
+  color: #52677f;
+  letter-spacing: 0.12em;
+  text-align: right;
+}
+
+.team-photo-close {
+  position: absolute;
+  top: clamp(14px, 3vw, 32px);
+  right: clamp(14px, 3vw, 32px);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #ffffff52;
+  border-radius: 50%;
+  color: #fff;
+  background: #0a2038d9;
+  box-shadow: 0 8px 22px #00000066;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.team-photo-close:hover {
+  border-color: #82f7df;
+  background: #123657;
+  transform: scale(1.06);
+}
+
+.team-photo-close:focus-visible {
+  outline: 2px solid var(--ed-accent, #82f7df);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .team-photo-layer {
+    padding-inline: 14px;
+  }
+  .team-photo-print {
+    width: min(100%, 560px);
+  }
+  .team-photo-caption {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding-inline: 3px;
+  }
+  .team-photo-caption span:last-child {
+    text-align: left;
+  }
+  .team-photo-close {
+    top: 10px;
+    right: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-photo-layer,
+  .team-photo-print,
+  .team-photo-close {
+    transition: none;
+  }
+  .team-photo-layer.is-open .team-photo-print {
+    animation: none;
+    opacity: 1;
+    transform: rotate(-0.45deg);
+  }
+}
+
+html[data-reduced-motion='true'] .team-photo-layer,
+html[data-reduced-motion='true'] .team-photo-print,
+html[data-reduced-motion='true'] .team-photo-close {
+  transition: none;
+}
+
+html[data-reduced-motion='true'] .team-photo-layer.is-open .team-photo-print {
+  animation: none;
+  opacity: 1;
+  transform: rotate(-0.45deg);
+}
+
 html[data-high-contrast='true'] .team-badges-track::before {
   background: #fff;
 }

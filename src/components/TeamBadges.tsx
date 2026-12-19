@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { X } from 'lucide-react'
 import { useSettings } from '../context/SettingsContext'
 import './team-badges.css'
 
@@ -24,6 +25,7 @@ const AUTO_SWING_VELOCITY = 2.24
 const MAX_ANGLE = 1.02
 const MAX_STRETCH = 64
 const MIN_STRETCH = -14
+const PULL_TRIGGER = 42
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
 
 type SwingState = {
@@ -48,17 +50,20 @@ type SwingState = {
   lastFrame: number
   moved: boolean
   suppressClick: boolean
+  pulled: boolean
 }
 
 function Badge({
   member,
   flipped,
   onFlip,
+  onPullOut,
   reducedMotion,
 }: {
   member: Member
   flipped: boolean
   onFlip: () => void
+  onPullOut: () => void
   reducedMotion: boolean
 }) {
   const { language } = useSettings()
@@ -87,6 +92,7 @@ function Badge({
     lastFrame: 0,
     moved: false,
     suppressClick: false,
+    pulled: false,
   })
   const base = `${import.meta.env.BASE_URL}media/team/${member.id}`
 
@@ -243,6 +249,7 @@ function Badge({
     current.stretchVelocity = 0
     current.moved = false
     current.suppressClick = false
+    current.pulled = false
     event.currentTarget.setPointerCapture(event.pointerId)
   }
 
@@ -267,6 +274,10 @@ function Badge({
       MIN_STRETCH,
       MAX_STRETCH,
     )
+    if (!current.pulled && nextStretch >= PULL_TRIGGER) {
+      current.pulled = true
+      onPullOut()
+    }
 
     const now = performance.now()
     const dt = Math.max((now - current.lastTime) / 1000, 0.008)
@@ -403,6 +414,60 @@ export default function TeamBadges() {
   const { language, reducedMotion } = useSettings()
   const zh = language === 'zh'
   const [flipped, setFlipped] = useState<Record<string, boolean>>({})
+  const [photoOpen, setPhotoOpen] = useState(false)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const openerRef = useRef<HTMLElement | null>(null)
+
+  const restoreFocus = () => {
+    const opener = openerRef.current
+    openerRef.current = null
+    const target =
+      opener && opener.isConnected
+        ? opener
+        : document.querySelector<HTMLElement>('.team-badge-card')
+    window.setTimeout(() => target?.focus(), 0)
+  }
+
+  const openPhoto = () => {
+    if (photoOpen) return
+    const active = document.activeElement
+    openerRef.current =
+      active instanceof HTMLElement && active !== document.body ? active : null
+    setPhotoOpen(true)
+  }
+
+  const closePhoto = () => {
+    setPhotoOpen(false)
+    restoreFocus()
+  }
+
+  useEffect(() => {
+    if (!photoOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    closeRef.current?.focus()
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setPhotoOpen(false)
+        const opener = openerRef.current
+        openerRef.current = null
+        const target =
+          opener && opener.isConnected
+            ? opener
+            : document.querySelector<HTMLElement>('.team-badge-card')
+        window.setTimeout(() => target?.focus(), 0)
+      } else if (event.key === 'Tab') {
+        event.preventDefault()
+        closeRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      document.body.style.overflow = previousOverflow
+    }
+  }, [photoOpen])
 
   return (
     <div className="team-badges">
@@ -414,14 +479,57 @@ export default function TeamBadges() {
               member={member}
               flipped={!!flipped[member.id]}
               onFlip={() => setFlipped((open) => ({ ...open, [member.id]: !open[member.id] }))}
+              onPullOut={openPhoto}
               reducedMotion={reducedMotion}
             />
           ))}
         </div>
       </div>
       <p className="team-badges-hint" id="team-badges-hint">
-        {zh ? '拖拽 · 拉伸 · 翻转' : 'Drag · Stretch · Flip'}
+        {zh
+          ? '拖拽 · 拉伸 · 翻转 · 用力拉出合照'
+          : 'Drag · Stretch · Flip · Pull hard for the team photo'}
       </p>
+      <div
+        className={'team-photo-layer' + (photoOpen ? ' is-open' : '')}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="team-photo-caption"
+        aria-hidden={!photoOpen}
+      >
+        <div className="team-photo-backdrop" onClick={closePhoto} />
+        <figure className="team-photo-print">
+          <img
+            src={`${import.meta.env.BASE_URL}media/team/group-1448.webp`}
+            srcSet={`${import.meta.env.BASE_URL}media/team/group-960.webp 960w, ${import.meta.env.BASE_URL}media/team/group-1448.webp 1448w`}
+            sizes="(max-width: 760px) 92vw, min(900px, 86vw)"
+            width={1448}
+            height={1086}
+            alt={
+              zh
+                ? 'TOVA 小队六位成员的合照'
+                : 'Group photo of the six TOVA team members'
+            }
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+          />
+          <figcaption className="team-photo-caption" id="team-photo-caption">
+            <span lang="en">TOVA TEAM</span>
+            <span>{zh ? '六个人，一个方向。' : 'Six people, one direction.'}</span>
+          </figcaption>
+        </figure>
+        <button
+          ref={closeRef}
+          type="button"
+          className="team-photo-close"
+          onClick={closePhoto}
+          aria-label={zh ? '收回合照' : 'Close team photo'}
+          tabIndex={photoOpen ? 0 : -1}
+        >
+          <X size={18} strokeWidth={2} aria-hidden="true" />
+        </button>
+      </div>
     </div>
   )
 }
