@@ -11,14 +11,13 @@ type Member = {
   roleEn: string
 }
 
-// Replace the placeholder roles here when final team copy is available.
 const team: Member[] = [
-  { id: 'member-1', nameZh: 'Michael', nameEn: 'Michael', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
-  { id: 'member-2', nameZh: 'Sally', nameEn: 'Sally', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
-  { id: 'member-3', nameZh: 'Lucas', nameEn: 'Lucas', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
-  { id: 'member-4', nameZh: 'Siri', nameEn: 'Siri', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
-  { id: 'member-5', nameZh: 'David', nameEn: 'David', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
-  { id: 'member-6', nameZh: 'Kavin', nameEn: 'Kavin', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
+  { id: 'member-1', nameZh: 'Michael', nameEn: 'Michael', roleZh: 'CTO（首席技术官）', roleEn: 'CTO (Chief Technology Officer)' },
+  { id: 'member-2', nameZh: 'Sally', nameEn: 'Sally', roleZh: 'CEO 兼队长（首席执行官）', roleEn: 'CEO & Team Lead (Chief Executive Officer)' },
+  { id: 'member-3', nameZh: 'Lucas', nameEn: 'Lucas', roleZh: 'CIO（首席信息官）', roleEn: 'CIO (Chief Information Officer)' },
+  { id: 'member-4', nameZh: 'Siri', nameEn: 'Siri', roleZh: 'CMO（首席营销官）', roleEn: 'CMO (Chief Marketing Officer)' },
+  { id: 'member-5', nameZh: 'David', nameEn: 'David', roleZh: 'CPO（首席产品官）', roleEn: 'CPO (Chief Product Officer)' },
+  { id: 'member-6', nameZh: 'Kavin', nameEn: 'Kavin', roleZh: 'COO（首席运营官）', roleEn: 'COO (Chief Operating Officer)' },
 ]
 
 const AUTO_SWING_VELOCITY = 2.24

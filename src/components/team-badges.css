@@ -349,6 +349,7 @@
   color: #d9e8f5;
   font-size: calc(12px * var(--font-scale, 1));
   line-height: 1.45;
+  text-wrap: balance;
 }
 
 .team-badge-back-note {
@@ -383,6 +384,7 @@
   font-size: calc(12px * var(--font-scale, 1));
   line-height: 1.5;
   letter-spacing: 0.02em;
+  text-wrap: balance;
 }
 
 .team-badges-hint {
