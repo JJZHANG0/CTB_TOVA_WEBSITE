@@ -47,6 +47,7 @@
   position: relative;
   width: 100%;
   height: calc(clamp(104px, 10vw, 142px) + 12px + var(--team-card-w) * 1.4);
+  perspective: 1400px;
 }
 
 .team-badge-swing {
@@ -61,23 +62,51 @@
   align-items: center;
   width: 100%;
   transform-origin: 50% 0;
+  transform-style: preserve-3d;
   will-change: transform;
 }
 
-.team-badge-strap {
+.team-badge-rig {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.2, 0.78, 0.24, 1);
+  will-change: transform;
+}
+
+.team-badge.is-flipped .team-badge-rig {
+  transform: rotateY(180deg);
+}
+
+.team-badge-ribbon {
   position: relative;
+  width: 29px;
+  height: calc(clamp(104px, 10vw, 142px) + var(--team-stretch, 0px));
+  transform: scaleX(calc(1 - var(--team-stretch-norm, 0) * 0.09));
+  transform-style: preserve-3d;
+  will-change: height, transform;
+}
+
+.team-badge-strap {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 29px;
-  height: calc(clamp(104px, 10vw, 142px) + var(--team-stretch, 0px));
   overflow: hidden;
   background: linear-gradient(90deg, #738d6d, #acc1a0 34%, #94ab8b 62%, #6d8768);
   box-shadow:
     inset 0 0 0 1px #ffffff1f,
     0 4px 10px #0000003d;
-  transform: scaleX(calc(1 - var(--team-stretch-norm, 0) * 0.09));
-  will-change: height, transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.team-badge-strap-back {
+  background: linear-gradient(90deg, #607b5b, #91ab83 36%, #819a75 64%, #5b7357);
+  transform: rotateY(180deg);
 }
 
 .team-badge-strap::after {
@@ -130,6 +159,7 @@
   width: 100%;
   margin-top: -4px;
   transform-origin: 50% 7px;
+  transform-style: preserve-3d;
   will-change: transform;
 }
 
@@ -150,6 +180,7 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
+  transform-style: preserve-3d;
   perspective: 1200px;
 }
 
@@ -168,11 +199,6 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.7s cubic-bezier(0.2, 0.78, 0.24, 1);
-}
-
-.team-badge.is-flipped .team-badge-card-inner {
-  transform: rotateY(180deg);
 }
 
 .team-badge-face {

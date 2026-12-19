@@ -325,12 +325,18 @@ function Badge({
     <div className={'team-badge' + (flipped ? ' is-flipped' : '')}>
       <div className="team-badge-stage">
         <div className="team-badge-swing" ref={swing}>
-          <div className="team-badge-strap" aria-hidden="true">
-            <span>TOVA</span>
-          </div>
-          <div className="team-badge-clip" aria-hidden="true" />
-          <div className="team-badge-drop" ref={drop}>
-            <button
+          <div className="team-badge-rig">
+            <div className="team-badge-ribbon" aria-hidden="true">
+              <span className="team-badge-strap">
+                <span>TOVA</span>
+              </span>
+              <span className="team-badge-strap team-badge-strap-back">
+                <span>TOVA</span>
+              </span>
+            </div>
+            <div className="team-badge-clip" aria-hidden="true" />
+            <div className="team-badge-drop" ref={drop}>
+              <button
               type="button"
               className="team-badge-card"
               aria-label={label}
@@ -374,7 +380,8 @@ function Badge({
                   </span>
                 </span>
               </span>
-            </button>
+              </button>
+            </div>
           </div>
         </div>
       </div>
