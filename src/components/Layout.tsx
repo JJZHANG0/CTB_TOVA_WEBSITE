@@ -2,11 +2,28 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { Accessibility, ArrowUp, Check, ChevronDown, Globe2, Menu, X } from 'lucide-react'
 import Logo from './Logo'
+import ScrollProgress from './ScrollProgress'
 import { navItems } from '../data/content'
-import { useSettings } from '../context/SettingsContext'
+import { useSettings, type FontSize } from '../context/SettingsContext'
+
+const fontOptions: { value: FontSize; zh: string; en: string }[] = [
+  { value: 'normal', zh: '标准', en: 'Default' },
+  { value: 'large', zh: '大', en: 'Large' },
+  { value: 'xlarge', zh: '特大', en: 'XL' },
+]
 
 function Header({ path }: { path: string }) {
-  const { language, setLanguage, reducedMotion, toggleReducedMotion, t } = useSettings()
+  const {
+    language,
+    setLanguage,
+    reducedMotion,
+    toggleReducedMotion,
+    highContrast,
+    toggleHighContrast,
+    fontSize,
+    setFontSize,
+    t,
+  } = useSettings()
   const [scrolled, setScrolled] = useState(window.scrollY > 24)
   const [panel, setPanel] = useState<'menu' | 'settings' | 'language' | null>(null)
   const header = useRef<HTMLElement>(null)
@@ -112,6 +129,30 @@ function Header({ path }: { path: string }) {
                   {zh ? '减少动态效果' : 'Reduce motion'}
                   <span className="setting-switch" />
                 </button>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={highContrast}
+                  onClick={toggleHighContrast}
+                >
+                  {zh ? '高对比度' : 'High contrast'}
+                  <span className="setting-switch" />
+                </button>
+                <div className="pref-group">
+                  <span id="font-size-label">{zh ? '字体大小' : 'Text size'}</span>
+                  <div className="size-options" role="group" aria-labelledby="font-size-label">
+                    {fontOptions.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={fontSize === option.value}
+                        onClick={() => setFontSize(option.value)}
+                      >
+                        {zh ? option.zh : option.en}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 {path === '/' && (
                   <a href="#spatial-text-version" onClick={() => setPanel(null)}>
                     {zh ? '跳过三维体验，阅读文字版' : 'Skip 3D and read transcripts'}
@@ -180,6 +221,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <a className="skip-link" href="#main-content">
         {zh ? '跳到主要内容' : 'Skip to content'}
       </a>
+      <ScrollProgress />
       <Header key={key} path={path} />
       <main id="main-content" tabIndex={-1}>
         {children}

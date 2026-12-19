@@ -2,11 +2,16 @@ import { createContext, useContext } from 'react'
 import type { Localized } from '../data/content'
 
 export type Language = 'zh' | 'en'
+export type FontSize = 'normal' | 'large' | 'xlarge'
 export type SettingsValue = {
   language: Language
   setLanguage: (language: Language) => void
   reducedMotion: boolean
   toggleReducedMotion: () => void
+  highContrast: boolean
+  toggleHighContrast: () => void
+  fontSize: FontSize
+  setFontSize: (size: FontSize) => void
   t: (copy: Localized) => string
 }
 

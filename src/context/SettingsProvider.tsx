@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, type ReactNode } from 'react'
-import { SettingsContext, type Language, type SettingsValue } from './SettingsContext'
+import { SettingsContext, type FontSize, type Language, type SettingsValue } from './SettingsContext'
 
 function saved(key: string) {
   try {
@@ -25,6 +25,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [systemReduced, setSystemReduced] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
+  const [highContrast, setHighContrast] = useState(() => saved('tova-high-contrast') === 'true')
+  const [fontSize, setFontSize] = useState<FontSize>(() => {
+    const value = saved('tova-font-size')
+    return value === 'large' || value === 'xlarge' ? value : 'normal'
+  })
 
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -44,15 +49,29 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     if (manualReduced !== undefined) save('tova-reduced-motion', String(manualReduced))
   }, [reducedMotion, manualReduced])
 
+  useEffect(() => {
+    document.documentElement.dataset.highContrast = String(highContrast)
+    save('tova-high-contrast', String(highContrast))
+  }, [highContrast])
+
+  useEffect(() => {
+    document.documentElement.dataset.fontSize = fontSize
+    save('tova-font-size', fontSize)
+  }, [fontSize])
+
   const value = useMemo<SettingsValue>(
     () => ({
       language,
       setLanguage,
       reducedMotion,
       toggleReducedMotion: () => setManualReduced(!reducedMotion),
+      highContrast,
+      toggleHighContrast: () => setHighContrast((current) => !current),
+      fontSize,
+      setFontSize,
       t: (copy) => copy[language],
     }),
-    [language, reducedMotion],
+    [language, reducedMotion, highContrast, fontSize],
   )
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>

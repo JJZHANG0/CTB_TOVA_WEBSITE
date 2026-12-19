@@ -327,7 +327,12 @@ function Semantics() {
   const zh = language === 'zh'
   const [question, setQuestion] = useState(0)
   return (
-    <section id="semantics" className="fc-hero section-light">
+    <section
+      id="semantics"
+      className="fc-hero section-light"
+      data-chapter-zh="空间语义理解"
+      data-chapter-en="Spatial semantics"
+    >
       <div className="container">
         <div className="fc-hero-layout">
           <div className="fc-hero-copy">
@@ -705,7 +710,12 @@ function Depth() {
   const [view, setView] = useState(0)
   const [condition, setCondition] = useState(0)
   return (
-    <section className="fc-block section-dark" id="depth">
+    <section
+      className="fc-block section-dark"
+      id="depth"
+      data-chapter-zh="多模态深度感知"
+      data-chapter-en="Multimodal depth"
+    >
       <div className="container fc-split fc-depth">
         <div className="fc-model">
           <Choice
@@ -837,7 +847,12 @@ function MotionLab() {
   const label =
     progress >= 1 ? (zh ? '重播' : 'Replay') : playing ? (zh ? '暂停' : 'Pause') : zh ? '播放' : 'Play'
   return (
-    <section className="fc-block section-light" id="dynamics">
+    <section
+      className="fc-block section-light"
+      id="dynamics"
+      data-chapter-zh="动态环境理解"
+      data-chapter-en="Relative motion"
+    >
       <div className="container fc-motion">
         <Chapter index={2}>
           {zh
@@ -971,7 +986,12 @@ function AlertLab() {
   }, [playing, step, outcome])
   const index = step < 3 ? step : 3 + outcome
   return (
-    <section className="fc-block section-dark" id="proactive">
+    <section
+      className="fc-block section-dark"
+      id="proactive"
+      data-chapter-zh="主动式提醒"
+      data-chapter-en="Proactive alerts"
+    >
       <div className="container fc-alerts">
         <Chapter index={3}>
           {zh
@@ -1074,7 +1094,12 @@ function VoiceLab() {
   const zh = language === 'zh'
   const [sample, setSample] = useState(0)
   return (
-    <section className="fc-block section-light" id="voice">
+    <section
+      className="fc-block section-light"
+      id="voice"
+      data-chapter-zh="自然语音交互"
+      data-chapter-en="Voice interaction"
+    >
       <div className="container">
         <div className="fc-split fc-audio">
           <div>

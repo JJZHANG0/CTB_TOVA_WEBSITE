@@ -84,7 +84,7 @@
   gap: 14px;
   text-transform: uppercase;
   color: var(--fc-accent);
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
   font-weight: 600;
   letter-spacing: 0.06em;
 }
@@ -102,7 +102,7 @@
   opacity: 0.55;
 }
 .fc-hero-copy h1 {
-  font-size: clamp(46px, 5vw, 74px);
+  font-size: calc(clamp(46px, 5vw, 74px) * var(--font-scale, 1));
   letter-spacing: -0.055em;
   font-weight: 630;
   line-height: 1.18;
@@ -115,7 +115,7 @@
 }
 .fc-hero-copy > p:last-child,
 .fc-intro > p:last-child {
-  font-size: clamp(17px, 1.36vw, 20px);
+  font-size: calc(clamp(17px, 1.36vw, 20px) * var(--font-scale, 1));
   line-height: 1.8;
   color: var(--fc-muted);
   text-wrap: pretty;
@@ -138,7 +138,7 @@
   gap: 12px;
   color: var(--fc-accent);
   font-weight: 550;
-  font-size: 17px;
+  font-size: calc(17px * var(--font-scale, 1));
   line-height: 1.6;
   margin: 24px 0 0;
 }
@@ -157,7 +157,7 @@
   border: 1px solid var(--fc-line);
   border-radius: 100px;
   padding: 9px 19px;
-  font-size: 15px;
+  font-size: calc(15px * var(--font-scale, 1));
   line-height: 1.25;
   display: inline-flex;
   align-items: center;
@@ -231,7 +231,7 @@
   display: flex;
   align-items: center;
   gap: clamp(7px, 0.9vw, 14px);
-  font-size: clamp(14px, 1.16vw, 17px);
+  font-size: calc(clamp(14px, 1.16vw, 17px) * var(--font-scale, 1));
   font-weight: 550;
   color: #2d4259;
   line-height: 1.35;
@@ -242,7 +242,7 @@
   color: #006860;
 }
 .fc-index small {
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   color: var(--fc-accent);
   font-weight: 600;
 }
@@ -260,7 +260,7 @@
   padding: clamp(90px, 9.4vw, 154px) 0;
 }
 .fc-intro h2 {
-  font-size: clamp(34px, 3.65vw, 54px);
+  font-size: calc(clamp(34px, 3.65vw, 54px) * var(--font-scale, 1));
   font-weight: 610;
   letter-spacing: -0.045em;
   line-height: 1.18;
@@ -299,7 +299,7 @@
   justify-content: space-between;
   margin-top: 14px;
   color: var(--fc-muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
   line-height: 1.45;
 }
 .fc-legend i {
@@ -312,14 +312,14 @@
   margin: 28px 0 24px;
 }
 .fc-result strong {
-  font-size: clamp(25px, 2vw, 32px);
+  font-size: calc(clamp(25px, 2vw, 32px) * var(--font-scale, 1));
   font-weight: 550;
   line-height: 1.45;
   letter-spacing: -0.02em;
   color: var(--fc-accent);
 }
 .fc-result p {
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
   color: var(--fc-muted);
   line-height: 1.65;
   margin-top: 6px;
@@ -330,7 +330,7 @@
   margin-top: 25px;
 }
 .fc-sample > p {
-  font-size: 17px;
+  font-size: calc(17px * var(--font-scale, 1));
   line-height: 1.8;
 }
 .fc-sample-controls {
@@ -343,7 +343,7 @@
 .fc-sample-controls small {
   margin-inline-start: auto;
   color: var(--fc-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
 }
 .fc-motion {
   display: grid;
@@ -358,13 +358,13 @@
   margin-top: 27px;
 }
 .fc-motion-controls .fc-choice button {
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
   padding-inline: 15px;
 }
 .fc-motion-controls > p {
   max-width: 30em;
   margin-top: 19px;
-  font-size: 16px;
+  font-size: calc(16px * var(--font-scale, 1));
   line-height: 1.75;
   color: var(--fc-accent);
 }
@@ -409,11 +409,11 @@
 }
 .fc-tracks span {
   color: var(--fc-muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
   line-height: 1.4;
 }
 .fc-tracks strong {
-  font-size: clamp(22px, 2.4vw, 40px);
+  font-size: calc(clamp(22px, 2.4vw, 40px) * var(--font-scale, 1));
   line-height: 1;
   letter-spacing: -0.04em;
   font-weight: 530;
@@ -434,7 +434,7 @@
   align-items: center;
   gap: 18px;
   color: var(--fc-muted);
-  font-size: 15px;
+  font-size: calc(15px * var(--font-scale, 1));
 }
 .fc-scrub input {
   margin: 0;
@@ -447,7 +447,7 @@
 }
 .fc-scrub small {
   flex: none;
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
 }
 .fc-alerts,
 .fc-audio {
@@ -497,7 +497,7 @@
   justify-items: start;
   gap: 21px;
   color: var(--fc-muted);
-  font-size: clamp(17px, 1.7vw, 24px);
+  font-size: calc(clamp(17px, 1.7vw, 24px) * var(--font-scale, 1));
   font-weight: 540;
 }
 .fc-flow button:hover,
@@ -514,7 +514,7 @@
   place-items: center;
   border: 1px solid #526e89;
   border-radius: 50%;
-  font-size: 15px;
+  font-size: calc(15px * var(--font-scale, 1));
   transition:
     color 0.25s,
     background 0.25s,
@@ -539,7 +539,7 @@
   padding-top: 35px;
 }
 .fc-flow-detail p {
-  font-size: clamp(17px, 1.43vw, 22px);
+  font-size: calc(clamp(17px, 1.43vw, 22px) * var(--font-scale, 1));
   line-height: 1.7;
 }
 .fc-flow-detail button {
@@ -552,7 +552,7 @@
   border-top: 1px solid var(--fc-line);
 }
 .fc-notes summary {
-  font-size: 18px;
+  font-size: calc(18px * var(--font-scale, 1));
   font-weight: 530;
   padding: 16px 0;
   line-height: 1.5;
@@ -576,7 +576,7 @@
 }
 .fc-notes p {
   padding-bottom: 21px;
-  font-size: 16px;
+  font-size: calc(16px * var(--font-scale, 1));
   line-height: 1.7;
   color: var(--fc-muted);
 }
@@ -591,7 +591,7 @@
 .fc-studio .fc-choice button {
   flex: 1 0 auto;
   padding-inline: 10px;
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
   border-color: #bbcbd7;
 }
 .fc-studio .fc-sample {
@@ -609,7 +609,7 @@
   clip-path: inset(0 calc(100% - var(--fc-played, 0%)) 0 0);
 }
 .fc-studio .fc-sample > p {
-  font-size: clamp(22px, 2vw, 31px);
+  font-size: calc(clamp(22px, 2vw, 31px) * var(--font-scale, 1));
   line-height: 1.48;
   font-weight: 550;
   letter-spacing: -0.025em;
@@ -624,7 +624,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  font-size: clamp(20px, 2.1vw, 34px);
+  font-size: calc(clamp(20px, 2.1vw, 34px) * var(--font-scale, 1));
   font-weight: 530;
   letter-spacing: -0.025em;
   padding: 32px 0;
@@ -640,7 +640,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 17px;
+  font-size: calc(17px * var(--font-scale, 1));
   color: var(--fc-accent);
   flex: none;
 }
@@ -659,7 +659,7 @@
   }
   .fc-questions .fc-choice button {
     padding-inline: 12px;
-    font-size: 14px;
+    font-size: calc(14px * var(--font-scale, 1));
   }
   .fc-questions .fc-choice {
     gap: 6px;
@@ -676,7 +676,7 @@
     width: 105%;
   }
   .fc-index a {
-    font-size: 14px;
+    font-size: calc(14px * var(--font-scale, 1));
   }
   .fc-studio .fc-choice button {
     flex: 1 0 29%;
@@ -687,13 +687,13 @@
     grid-template-columns: 46% 54%;
   }
   .fc-hero-copy h1 {
-    font-size: clamp(42px, 5.6vw, 52px);
+    font-size: calc(clamp(42px, 5.6vw, 52px) * var(--font-scale, 1));
   }
   .fc-gallery {
     width: 111%;
   }
   .fc-questions .fc-choice button {
-    font-size: 14px;
+    font-size: calc(14px * var(--font-scale, 1));
     padding-inline: 10px;
   }
   .fc-index a {
@@ -752,11 +752,11 @@
   }
   .fc-hero-copy h1 {
     margin: 20px 0 15px;
-    font-size: clamp(44px, 10.8vw, 61px);
+    font-size: calc(clamp(44px, 10.8vw, 61px) * var(--font-scale, 1));
   }
   .fc-hero-copy > p:last-child,
   .fc-intro > p:last-child {
-    font-size: 16px;
+    font-size: calc(16px * var(--font-scale, 1));
     width: 100%;
     max-width: none;
     line-height: 1.75;
@@ -776,11 +776,11 @@
   }
   .fc-questions > p {
     margin-top: 14px;
-    font-size: 15px;
+    font-size: calc(15px * var(--font-scale, 1));
     gap: 7px;
   }
   .fc-tag {
-    font-size: 13px;
+    font-size: calc(13px * var(--font-scale, 1));
   }
   .fc-index {
     display: flex;
@@ -799,14 +799,14 @@
     display: none;
   }
   .fc-motion-controls .fc-choice button {
-    font-size: 13px;
+    font-size: calc(13px * var(--font-scale, 1));
   }
   .fc-block {
     padding: 74px 0;
   }
   .fc-intro h2 {
     margin: 18px 0;
-    font-size: clamp(30px, 7.6vw, 36px);
+    font-size: calc(clamp(30px, 7.6vw, 36px) * var(--font-scale, 1));
   }
   .fc-split {
     display: flex;
@@ -845,14 +845,14 @@
   }
   .fc-legend,
   .fc-legend span {
-    font-size: 12px;
+    font-size: calc(12px * var(--font-scale, 1));
     gap: 7px;
   }
   .fc-sample > p {
-    font-size: 16px;
+    font-size: calc(16px * var(--font-scale, 1));
   }
   .fc-sample-controls small {
-    font-size: 12px;
+    font-size: calc(12px * var(--font-scale, 1));
   }
   .fc-sample-controls {
     gap: 7px;
@@ -871,11 +871,11 @@
   .fc-motion-controls .fc-choice button,
   .fc-alerts .fc-choice button {
     flex: 1;
-    font-size: 14px;
+    font-size: calc(14px * var(--font-scale, 1));
     padding-inline: 6px;
   }
   .fc-motion-controls > p {
-    font-size: 15px;
+    font-size: calc(15px * var(--font-scale, 1));
   }
   .fc-demo,
   .fc-studio {
@@ -883,7 +883,7 @@
     border-radius: 18px;
   }
   .fc-tracks span {
-    font-size: 12px;
+    font-size: calc(12px * var(--font-scale, 1));
   }
   .fc-stage {
     aspect-ratio: 1.8/1;
@@ -892,7 +892,7 @@
     margin: 38px 0 25px;
   }
   .fc-flow button {
-    font-size: 14px;
+    font-size: calc(14px * var(--font-scale, 1));
     text-align: left;
     line-height: 1.4;
     gap: 13px;
@@ -900,7 +900,7 @@
   .fc-flow button span {
     width: 44px;
     height: 44px;
-    font-size: 13px;
+    font-size: calc(13px * var(--font-scale, 1));
   }
   .fc-flow li:not(:last-child)::before,
   .fc-flow li:not(:last-child)::after {
@@ -915,10 +915,10 @@
     gap: 17px;
   }
   .fc-flow-detail p {
-    font-size: 16px;
+    font-size: calc(16px * var(--font-scale, 1));
   }
   .fc-notes summary {
-    font-size: 16px;
+    font-size: calc(16px * var(--font-scale, 1));
   }
   .fc-wave {
     height: 118px;
@@ -929,12 +929,12 @@
     padding: 24px 0;
   }
   .fc-next span {
-    font-size: 15px;
+    font-size: calc(15px * var(--font-scale, 1));
   }
 }
 @media (max-width: 390px) {
   .fc-index a {
-    font-size: 13px;
+    font-size: calc(13px * var(--font-scale, 1));
     gap: 5px;
   }
   .fc-index svg {
@@ -942,17 +942,17 @@
   }
   .fc-questions .fc-choice button {
     padding-inline: 2px;
-    font-size: 13px;
+    font-size: calc(13px * var(--font-scale, 1));
   }
   .fc-alerts .fc-choice button {
-    font-size: 13px;
+    font-size: calc(13px * var(--font-scale, 1));
   }
   .fc-page .fc-play {
     padding-inline: 13px;
-    font-size: 14px;
+    font-size: calc(14px * var(--font-scale, 1));
   }
   .fc-flow button {
-    font-size: 13px;
+    font-size: calc(13px * var(--font-scale, 1));
   }
   .fc-sample-controls small {
     margin-inline-start: 0;

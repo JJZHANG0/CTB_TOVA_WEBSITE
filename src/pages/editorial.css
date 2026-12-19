@@ -18,22 +18,22 @@
   text-wrap: balance;
 }
 .ed-page h1 {
-  font-size: clamp(34px, 4.5vw, 64px);
+  font-size: calc(clamp(34px, 4.5vw, 64px) * var(--font-scale, 1));
   line-height: 1.24;
   letter-spacing: -0.044em;
 }
 .ed-page h2 {
-  font-size: clamp(32px, 3.3vw, 48px);
+  font-size: calc(clamp(32px, 3.3vw, 48px) * var(--font-scale, 1));
   line-height: 1.28;
   letter-spacing: -0.04em;
 }
 .ed-page h3 {
-  font-size: clamp(21px, 1.75vw, 26px);
+  font-size: calc(clamp(21px, 1.75vw, 26px) * var(--font-scale, 1));
   line-height: 1.4;
   letter-spacing: -0.025em;
 }
 .ed-page p {
-  font-size: clamp(17px, 1.32vw, 20px);
+  font-size: calc(clamp(17px, 1.32vw, 20px) * var(--font-scale, 1));
   color: var(--ed-body);
   line-height: 1.86;
   text-wrap: pretty;
@@ -51,7 +51,7 @@
   gap: 13px;
   margin-bottom: 22px;
   color: var(--ed-accent);
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   font-weight: 640;
   line-height: 1.45;
   letter-spacing: 0.135em;
@@ -91,7 +91,7 @@
   gap: 11px;
   min-height: 44px;
   margin-top: 24px;
-  font-size: 16px;
+  font-size: calc(16px * var(--font-scale, 1));
   line-height: 1.4;
   color: var(--ed-accent);
   font-weight: 560;
@@ -101,7 +101,7 @@
   text-underline-offset: 0.35em;
 }
 .ed-page .ed-copy > p:first-child {
-  font-size: clamp(22px, 2vw, 29px);
+  font-size: calc(clamp(22px, 2vw, 29px) * var(--font-scale, 1));
   line-height: 1.62;
   color: var(--ed-title);
   font-weight: 500;
@@ -155,7 +155,7 @@
 }
 .ed-intro-text p:not(.ed-kicker) {
   max-width: 25em;
-  font-size: clamp(18px, 1.45vw, 21px);
+  font-size: calc(clamp(18px, 1.45vw, 21px) * var(--font-scale, 1));
   margin-top: 31px;
   text-wrap: balance;
 }
@@ -210,7 +210,7 @@
   border-top: 1px solid var(--ed-rule);
 }
 .ed-pair h3 {
-  font-size: clamp(23px, 2vw, 31px);
+  font-size: calc(clamp(23px, 2vw, 31px) * var(--font-scale, 1));
 }
 .ed-sketch {
   display: block;
@@ -221,7 +221,7 @@
   border-top: 1px solid var(--ed-rule);
   padding-top: 24px;
   color: #a6b9cf;
-  font-size: 15px;
+  font-size: calc(15px * var(--font-scale, 1));
 }
 .ed-disclosures {
   border-top: 1px solid var(--ed-rule);
@@ -238,7 +238,7 @@
   padding-block: 23px;
   cursor: pointer;
   list-style: none;
-  font-size: clamp(20px, 1.72vw, 25px);
+  font-size: calc(clamp(20px, 1.72vw, 25px) * var(--font-scale, 1));
   font-weight: 550;
   letter-spacing: -0.02em;
   line-height: 1.4;
@@ -249,7 +249,7 @@
 }
 .ed-disclosures summary small {
   display: block;
-  font-size: 15px;
+  font-size: calc(15px * var(--font-scale, 1));
   font-weight: 400;
   color: var(--ed-body);
   margin-top: 6px;
@@ -337,7 +337,7 @@
 }
 .ed-journey li span {
   color: var(--ed-accent);
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
   font-weight: 550;
 }
 .ed-journey li[data-stage='2'] span {
@@ -345,7 +345,7 @@
 }
 .ed-journey li p {
   margin-top: 8px;
-  font-size: clamp(16px, 1.28vw, 18px);
+  font-size: calc(clamp(16px, 1.28vw, 18px) * var(--font-scale, 1));
 }
 
 /* iPhone product spread */
@@ -383,24 +383,24 @@
     0 8px 24px #0002;
 }
 .ed-identity strong {
-  font-size: 24px;
+  font-size: calc(24px * var(--font-scale, 1));
   font-weight: 610;
   letter-spacing: 0.03em;
 }
 .ed-identity span {
   display: block;
   margin-top: 4px;
-  font-size: 15px;
+  font-size: calc(15px * var(--font-scale, 1));
   color: var(--ed-body);
 }
 .ed-get-copy h1 {
   letter-spacing: -0.035em;
-  font-size: clamp(48px, 5vw, 72px);
+  font-size: calc(clamp(48px, 5vw, 72px) * var(--font-scale, 1));
 }
 .ed-page .ed-lead {
   margin-top: 14px;
   color: #d6e3f3;
-  font-size: clamp(21px, 2vw, 30px);
+  font-size: calc(clamp(21px, 2vw, 30px) * var(--font-scale, 1));
   line-height: 1.48;
   letter-spacing: -0.025em;
 }
@@ -409,7 +409,7 @@
   align-items: center;
   gap: 11px;
   margin-top: 31px;
-  font-size: 16px;
+  font-size: calc(16px * var(--font-scale, 1));
   line-height: 1.5;
 }
 .ed-status::before {
@@ -430,7 +430,7 @@
 .ed-actions .ed-link {
   color: #e1edfa;
   margin-top: 0;
-  font-size: 15px;
+  font-size: calc(15px * var(--font-scale, 1));
 }
 .ed-device {
   position: relative;
@@ -494,7 +494,7 @@
 }
 .ed-device figcaption > span {
   min-width: min(164px, 56%);
-  font-size: 15px;
+  font-size: calc(15px * var(--font-scale, 1));
   font-weight: 520;
   text-align: center;
   line-height: 1.5;
@@ -503,7 +503,7 @@
   display: inline-block;
   margin-right: 12px;
   color: var(--ed-body);
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.03em;
 }
@@ -525,13 +525,13 @@
   display: block;
   margin-block: 26px;
   color: var(--ed-accent);
-  font-size: clamp(30px, 3vw, 48px);
+  font-size: calc(clamp(30px, 3vw, 48px) * var(--font-scale, 1));
   line-height: 1.1;
   font-weight: 380;
   letter-spacing: -0.045em;
 }
 .ed-faq summary {
-  font-size: clamp(19px, 1.55vw, 23px);
+  font-size: calc(clamp(19px, 1.55vw, 23px) * var(--font-scale, 1));
   padding-block: 26px;
 }
 
@@ -559,17 +559,17 @@
 }
 @media (max-width: 760px) {
   .ed-page h1 {
-    font-size: clamp(28px, 8.24vw, 48px);
+    font-size: calc(clamp(28px, 8.24vw, 48px) * var(--font-scale, 1));
   }
   .ed-page h2 {
-    font-size: clamp(28px, 7.1vw, 36px);
+    font-size: calc(clamp(28px, 7.1vw, 36px) * var(--font-scale, 1));
   }
   .ed-page p {
-    font-size: 16px;
+    font-size: calc(16px * var(--font-scale, 1));
     line-height: 1.8;
   }
   .ed-page .ed-kicker {
-    font-size: 12px;
+    font-size: calc(12px * var(--font-scale, 1));
     margin-bottom: 17px;
   }
   .ed-page .ed-link {
@@ -588,7 +588,7 @@
   }
   .ed-intro-text p:not(.ed-kicker) {
     margin-top: 21px;
-    font-size: 17px;
+    font-size: calc(17px * var(--font-scale, 1));
     max-width: 29em;
   }
   .ed-listening {
@@ -607,23 +607,23 @@
     margin-block: 31px;
   }
   .ed-pair h3 {
-    font-size: clamp(21px, 5.25vw, 26px);
+    font-size: calc(clamp(21px, 5.25vw, 26px) * var(--font-scale, 1));
   }
   .ed-source {
-    font-size: 14px;
+    font-size: calc(14px * var(--font-scale, 1));
   }
   .ed-sketch {
     max-width: 460px;
     margin-inline: auto;
   }
   .ed-page .ed-copy > p:first-child {
-    font-size: 20px;
+    font-size: calc(20px * var(--font-scale, 1));
   }
   .ed-disclosures summary {
     padding-block: 20px;
   }
   .ed-disclosures summary small {
-    font-size: 14px;
+    font-size: calc(14px * var(--font-scale, 1));
   }
   .ed-journey li {
     padding-left: 27px;
@@ -657,22 +657,22 @@
     height: 50px;
   }
   .ed-identity strong {
-    font-size: 20px;
+    font-size: calc(20px * var(--font-scale, 1));
   }
   .ed-identity span {
-    font-size: 14px;
+    font-size: calc(14px * var(--font-scale, 1));
     margin-top: 2px;
   }
   .ed-get-copy h1 {
-    font-size: clamp(42px, 10vw, 58px);
+    font-size: calc(clamp(42px, 10vw, 58px) * var(--font-scale, 1));
   }
   .ed-page .ed-lead {
     margin-top: 10px;
-    font-size: 21px;
+    font-size: calc(21px * var(--font-scale, 1));
   }
   .ed-page .ed-status {
     margin-top: 20px;
-    font-size: 15px;
+    font-size: calc(15px * var(--font-scale, 1));
   }
   .ed-actions {
     margin-top: 25px;
@@ -680,7 +680,7 @@
   }
   .ed-actions .ed-link {
     margin-top: 0;
-    font-size: 14px;
+    font-size: calc(14px * var(--font-scale, 1));
   }
   .ed-page .ed-device {
     margin-top: 28px;
@@ -706,7 +706,7 @@
     padding-top: 105px;
   }
   .ed-intro-text h1 {
-    font-size: 8.45vw;
+    font-size: calc(8.45vw * var(--font-scale, 1));
   }
   .ed-listening {
     margin-top: 4px;
@@ -716,7 +716,7 @@
   }
   .ed-actions .button {
     padding-inline: 16px;
-    font-size: 14px;
+    font-size: calc(14px * var(--font-scale, 1));
   }
   .ed-actions .ed-link {
     gap: 5px;

@@ -64,7 +64,13 @@ export default function Home() {
   return (
     <>
       <SceneStory />
-      <section className="story-text section-light" id="spatial-text-version" tabIndex={-1}>
+      <section
+        className="story-text section-light"
+        id="spatial-text-version"
+        tabIndex={-1}
+        data-chapter-zh="场景文字版"
+        data-chapter-en="Scene transcripts"
+      >
         <div className="container">
           <div className="question">
             <p className="eyebrow">The question behind TOVA</p>

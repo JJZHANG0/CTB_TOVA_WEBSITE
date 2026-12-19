@@ -204,7 +204,12 @@ export default function About() {
 
   return (
     <div className="ed-page">
-      <section className="ed-intro section-light" id="mission">
+      <section
+        className="ed-intro section-light"
+        id="mission"
+        data-chapter-zh="关于 TOVA"
+        data-chapter-en="About TOVA"
+      >
         <div className="container ed-intro-wrap">
           <div className="ed-intro-text">
             <p className="ed-kicker" lang="en">
@@ -237,7 +242,12 @@ export default function About() {
         </div>
       </section>
 
-      <section className="ed-band ed-ink" id="origins">
+      <section
+        className="ed-band ed-ink"
+        id="origins"
+        data-chapter-zh="研究起点"
+        data-chapter-en="Where it started"
+      >
         <div className="container">
           <p className="ed-kicker" lang="en">
             Where it started
@@ -271,7 +281,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="ed-band ed-paper">
+      <section className="ed-band ed-paper" data-chapter-zh="研究方向" data-chapter-en="Our research">
         <div className="container ed-columns">
           <div>
             <p className="ed-kicker" lang="en">
@@ -300,7 +310,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="ed-band ed-light">
+      <section className="ed-band ed-light" data-chapter-zh="开发历程" data-chapter-en="Development journey">
         <div className="container ed-columns">
           <div>
             <p className="ed-kicker" lang="en">
@@ -322,7 +332,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="ed-band ed-ink">
+      <section className="ed-band ed-ink" data-chapter-zh="TOVA 小队" data-chapter-en="Team TOVA">
         <div className="container ed-columns">
           <div>
             <p className="ed-kicker" lang="en">
@@ -345,7 +355,13 @@ export default function About() {
         </div>
       </section>
 
-      <section className="ed-band ed-paper" id="responsible" tabIndex={-1}>
+      <section
+        className="ed-band ed-paper"
+        id="responsible"
+        tabIndex={-1}
+        data-chapter-zh="负责任的 AI"
+        data-chapter-en="Responsible AI"
+      >
         <div className="container ed-columns">
           <div>
             <p className="ed-kicker" lang="en">
@@ -362,8 +378,8 @@ export default function About() {
               <h3>{zh ? '隐私与数据' : 'Privacy and data'}</h3>
               <p>
                 {zh
-                  ? '网站演示不需要相机、麦克风和定位权限。语言和动态效果偏好保存在当前浏览器中。参与原型试用前，请先阅读随测试版本提供的说明，了解数据用途、处理方式和保留期限。'
-                  : 'Web demos need no camera, microphone or location permissions. Language and motion preferences stay in this browser. Before trying the prototype, check the test notice for how data is used, processed and retained.'}
+                  ? '网站演示不需要相机、麦克风和定位权限。语言、动态效果、高对比度和字体大小偏好保存在当前浏览器中。参与原型试用前，请先阅读随测试版本提供的说明，了解数据用途、处理方式和保留期限。'
+                  : 'Web demos need no camera, microphone or location permissions. Language, motion, contrast and text-size preferences stay in this browser. Before trying the prototype, check the test notice for how data is used, processed and retained.'}
               </p>
             </article>
             <article>

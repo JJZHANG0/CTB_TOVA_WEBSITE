@@ -122,7 +122,7 @@ export default function Download() {
 
   return (
     <div className="ed-page">
-      <section className="ed-get ed-ink">
+      <section className="ed-get ed-ink" data-chapter-zh="获取 TOVA" data-chapter-en="Get TOVA">
         <div className="container ed-get-grid">
           <div className="ed-get-copy">
             <div className="ed-identity">
@@ -163,7 +163,12 @@ export default function Download() {
         </div>
       </section>
 
-      <section className="ed-band ed-light" id="requirements">
+      <section
+        className="ed-band ed-light"
+        id="requirements"
+        data-chapter-zh="运行要求"
+        data-chapter-en="Requirements"
+      >
         <div className="container ed-columns">
           <div>
             <p className="ed-kicker" lang="en">
@@ -200,7 +205,7 @@ export default function Download() {
         </div>
       </section>
 
-      <section className="ed-band ed-paper">
+      <section className="ed-band ed-paper" data-chapter-zh="快速开始" data-chapter-en="Quick start">
         <div className="container">
           <p className="ed-kicker" lang="en">
             Quick start
@@ -235,7 +240,7 @@ export default function Download() {
         </div>
       </section>
 
-      <section className="ed-band ed-light">
+      <section className="ed-band ed-light" data-chapter-zh="常见问题" data-chapter-en="Common questions">
         <div className="container ed-columns">
           <div>
             <p className="ed-kicker" lang="en">
@@ -257,7 +262,13 @@ export default function Download() {
         </div>
       </section>
 
-      <section className="ed-band ed-ink" id="safety" tabIndex={-1}>
+      <section
+        className="ed-band ed-ink"
+        id="safety"
+        tabIndex={-1}
+        data-chapter-zh="隐私与使用安全"
+        data-chapter-en="Privacy & safety"
+      >
         <div className="container ed-columns">
           <div>
             <p className="ed-kicker" lang="en">
@@ -284,7 +295,13 @@ export default function Download() {
         </div>
       </section>
 
-      <section className="ed-band ed-paper" id="accessibility" tabIndex={-1}>
+      <section
+        className="ed-band ed-paper"
+        id="accessibility"
+        tabIndex={-1}
+        data-chapter-zh="无障碍说明"
+        data-chapter-en="Accessibility"
+      >
         <div className="container ed-columns">
           <div>
             <p className="ed-kicker" lang="en">
@@ -300,8 +317,8 @@ export default function Download() {
             </p>
             <p>
               {zh
-                ? '网站会遵循系统的减少动态效果偏好，也可以通过导航栏调整。你可以跳过三维体验。设备不支持 WebGL 时，仍可阅读场景说明和试听语音。'
-                : 'The site respects system preferences for reduced motion. You can also adjust motion in the navigation or skip the 3D experience. Scene descriptions and audio remain available without WebGL.'}
+                ? '网站会遵循系统的减少动态效果偏好，也可以通过导航栏调整动态效果、高对比度和字体大小。你可以跳过三维体验。设备不支持 WebGL 时，仍可阅读场景说明和试听语音。'
+                : 'The site respects system preferences for reduced motion. You can also adjust motion, high contrast and text size in the navigation or skip the 3D experience. Scene descriptions and audio remain available without WebGL.'}
             </p>
             <a className="ed-link" href="#main-content">
               {zh ? '返回顶部' : 'Back to top'}
