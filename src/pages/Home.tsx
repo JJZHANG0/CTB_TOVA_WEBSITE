@@ -5,7 +5,6 @@ import { scenes } from '../data/content'
 import { useSettings } from '../context/SettingsContext'
 import { useSpeech } from '../hooks/useSpeech'
 import { Pause, Play, Square, RotateCcw } from 'lucide-react'
-
 function Transcript({ i }: { i: number }) {
   const { t, language } = useSettings()
   const scene = scenes[i],
@@ -58,7 +57,6 @@ function Transcript({ i }: { i: number }) {
     </details>
   )
 }
-
 export default function Home() {
   const { language } = useSettings()
   const zh = language === 'zh'
@@ -69,8 +67,6 @@ export default function Home() {
         className="story-text section-light"
         id="spatial-text-version"
         tabIndex={-1}
-        data-chapter-zh="场景文字版"
-        data-chapter-en="Scene transcripts"
       >
         <div className="container">
           <div className="question">

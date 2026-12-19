@@ -6,9 +6,7 @@ import PhonePoster from '../components/PhonePoster'
 import { DOWNLOAD_URL } from '../config'
 import { useSettings } from '../context/SettingsContext'
 import './editorial.css'
-
 const PhoneCanvas = lazy(() => import('../components/PhoneCanvas'))
-
 const screens: { id: PhoneView; zh: string; en: string }[] = [
   { id: 'home', zh: '空间助手', en: 'Spatial assistant' },
   { id: 'walking', zh: '首次步长设置', en: 'Step length setup' },
@@ -16,7 +14,6 @@ const screens: { id: PhoneView; zh: string; en: string }[] = [
   { id: 'safety', zh: '防误触感知', en: 'Touch protection' },
   { id: 'settings', zh: '设置', en: 'Settings' },
 ]
-
 function PhonePreview() {
   const { language } = useSettings()
   const zh = language === 'zh'
@@ -24,7 +21,6 @@ function PhonePreview() {
   const [show3d, setShow3d] = useState(false)
   const select = (delta: number) => setActive((p) => (p + delta + screens.length) % screens.length)
   const current = screens[active]
-
   return (
     <figure
       className="ed-device"
@@ -84,11 +80,9 @@ function PhonePreview() {
     </figure>
   )
 }
-
 export default function Download() {
   const { language } = useSettings()
   const zh = language === 'zh'
-
   const faq = [
     [
       zh ? '现在可以安装 TOVA 吗？' : 'Can I install TOVA now?',
@@ -119,10 +113,9 @@ export default function Download() {
         : 'No. Recognising a sign cannot establish the road conditions or predict what vehicles and other people will do. Keep using your usual mobility aids and ask for assistance when needed.',
     ],
   ]
-
   return (
     <div className="ed-page">
-      <section className="ed-get ed-ink" data-chapter-zh="获取 TOVA" data-chapter-en="Get TOVA">
+      <section className="ed-get ed-ink">
         <div className="container ed-get-grid">
           <div className="ed-get-copy">
             <div className="ed-identity">
@@ -162,12 +155,9 @@ export default function Download() {
           <PhonePreview />
         </div>
       </section>
-
       <section
         className="ed-band ed-light"
         id="requirements"
-        data-chapter-zh="运行要求"
-        data-chapter-en="Requirements"
       >
         <div className="container ed-columns">
           <div>
@@ -204,8 +194,7 @@ export default function Download() {
           </div>
         </div>
       </section>
-
-      <section className="ed-band ed-paper" data-chapter-zh="快速开始" data-chapter-en="Quick start">
+      <section className="ed-band ed-paper">
         <div className="container">
           <p className="ed-kicker" lang="en">
             Quick start
@@ -239,8 +228,7 @@ export default function Download() {
           </ol>
         </div>
       </section>
-
-      <section className="ed-band ed-light" data-chapter-zh="常见问题" data-chapter-en="Common questions">
+      <section className="ed-band ed-light">
         <div className="container ed-columns">
           <div>
             <p className="ed-kicker" lang="en">
@@ -261,13 +249,10 @@ export default function Download() {
           </div>
         </div>
       </section>
-
       <section
         className="ed-band ed-ink"
         id="safety"
         tabIndex={-1}
-        data-chapter-zh="隐私与使用安全"
-        data-chapter-en="Privacy & safety"
       >
         <div className="container ed-columns">
           <div>
@@ -294,13 +279,10 @@ export default function Download() {
           </div>
         </div>
       </section>
-
       <section
         className="ed-band ed-paper"
         id="accessibility"
         tabIndex={-1}
-        data-chapter-zh="无障碍说明"
-        data-chapter-en="Accessibility"
       >
         <div className="container ed-columns">
           <div>

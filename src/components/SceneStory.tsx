@@ -108,7 +108,6 @@ export default function SceneStory() {
     busy = playing || voice.state === 'paused'
   const opening = index === 0 && !exploring
   const atPhone = reveal >= 0.86
-  const atProduct = reveal >= 0.5
   const sceneGone = reveal >= 0.5
   const move = (n: number) => {
     focusPhone.current = n === 4 && !!stage.current?.contains(document.activeElement)
@@ -193,8 +192,6 @@ export default function SceneStory() {
     } else move(index + 1)
   }
   const opacity = clamp(1 - reveal / 0.5)
-  const chapterZh = atProduct ? '空间助手' : opening ? '开场' : `${scene.number} · ${scene.name.zh}`
-  const chapterEn = atProduct ? 'Spatial assistant' : opening ? 'Opening' : `${scene.number} · ${scene.name.en}`
   const spokenLine = index === 1 ? t(scene.status) : t(scene.transcript)
   const playbackLabel = playing
     ? zh
@@ -212,8 +209,6 @@ export default function SceneStory() {
       ref={root}
       id="experience"
       aria-label={zh ? 'TOVA 空间体验' : 'TOVA spatial experience'}
-      data-chapter-zh={chapterZh}
-      data-chapter-en={chapterEn}
     >
       <div className="story-stage" ref={stage} onKeyDown={keydown}>
         <a className="skip-link" href="#spatial-text-version">

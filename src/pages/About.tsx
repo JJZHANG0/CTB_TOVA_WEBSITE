@@ -2,7 +2,6 @@ import { ArrowDown, ArrowRight, Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import { useSettings } from '../context/SettingsContext'
 import './editorial.css'
-
 const research = [
   [
     '计算机视觉',
@@ -35,7 +34,6 @@ const research = [
     'Explore with users which updates need to arrive quickly and which can be left unsaid, keeping surrounding sounds audible.',
   ],
 ]
-
 const journey = [
   [
     '用户需求访谈',
@@ -80,7 +78,6 @@ const journey = [
     2,
   ],
 ] as const
-
 // A line drawing of listening. Each contour moves from the outside profile toward
 // the ear, gradually trading the shape of the jaw and neck for a simple waveform.
 function ListeningStudy() {
@@ -134,7 +131,6 @@ function ListeningStudy() {
     </svg>
   )
 }
-
 function FieldSketch({ bike = false }: { bike?: boolean }) {
   return (
     <svg
@@ -196,19 +192,15 @@ function FieldSketch({ bike = false }: { bike?: boolean }) {
     </svg>
   )
 }
-
 export default function About() {
   const { language } = useSettings()
   const zh = language === 'zh'
   const status = zh ? ['已完成', '持续验证', '计划中'] : ['Completed', 'In progress', 'Planned']
-
   return (
     <div className="ed-page">
       <section
         className="ed-intro section-light"
         id="mission"
-        data-chapter-zh="关于 TOVA"
-        data-chapter-en="About TOVA"
       >
         <div className="container ed-intro-wrap">
           <div className="ed-intro-text">
@@ -241,12 +233,9 @@ export default function About() {
           <ListeningStudy />
         </div>
       </section>
-
       <section
         className="ed-band ed-ink"
         id="origins"
-        data-chapter-zh="研究起点"
-        data-chapter-en="Where it started"
       >
         <div className="container">
           <p className="ed-kicker" lang="en">
@@ -280,8 +269,7 @@ export default function About() {
           </p>
         </div>
       </section>
-
-      <section className="ed-band ed-paper" data-chapter-zh="研究方向" data-chapter-en="Our research">
+      <section className="ed-band ed-paper">
         <div className="container ed-columns">
           <div>
             <p className="ed-kicker" lang="en">
@@ -309,8 +297,7 @@ export default function About() {
           </div>
         </div>
       </section>
-
-      <section className="ed-band ed-light" data-chapter-zh="开发历程" data-chapter-en="Development journey">
+      <section className="ed-band ed-light">
         <div className="container ed-columns">
           <div>
             <p className="ed-kicker" lang="en">
@@ -331,8 +318,7 @@ export default function About() {
           </ol>
         </div>
       </section>
-
-      <section className="ed-band ed-ink" data-chapter-zh="TOVA 小队" data-chapter-en="Team TOVA">
+      <section className="ed-band ed-ink">
         <div className="container ed-columns">
           <div>
             <p className="ed-kicker" lang="en">
@@ -354,13 +340,10 @@ export default function About() {
           </div>
         </div>
       </section>
-
       <section
         className="ed-band ed-paper"
         id="responsible"
         tabIndex={-1}
-        data-chapter-zh="负责任的 AI"
-        data-chapter-en="Responsible AI"
       >
         <div className="container ed-columns">
           <div>

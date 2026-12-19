@@ -20,7 +20,6 @@ import { useSpeech, type SpeechState } from '../hooks/useSpeech'
 import StepTrial from '../components/StepTrial'
 import type { MovementMode } from '../components/DynamicsCanvas'
 import './features.css'
-
 const DynamicsCanvas = lazy(() => import('../components/DynamicsCanvas'))
 const chapters = [
   ['semantics', '空间语义理解', 'Spatial semantics'],
@@ -50,7 +49,6 @@ const questions = [
   ],
 ]
 const range = (count: number) => Array.from({ length: count }, (_, i) => i)
-
 function Chapter({ index, children }: { index: number; children: ReactNode }) {
   const { language } = useSettings()
   return (
@@ -64,7 +62,6 @@ function Chapter({ index, children }: { index: number; children: ReactNode }) {
     </div>
   )
 }
-
 function Choice({
   labels,
   value,
@@ -86,7 +83,6 @@ function Choice({
     </div>
   )
 }
-
 // A cutaway of one room. The three local planes share an axonometric projection,
 // so a target always stays in the same place when the question changes.
 function Gallery({ target, zh }: { target: number; zh: boolean }) {
@@ -321,7 +317,6 @@ function Gallery({ target, zh }: { target: number; zh: boolean }) {
     </svg>
   )
 }
-
 function Semantics() {
   const { language } = useSettings()
   const zh = language === 'zh'
@@ -330,8 +325,6 @@ function Semantics() {
     <section
       id="semantics"
       className="fc-hero section-light"
-      data-chapter-zh="空间语义理解"
-      data-chapter-en="Spatial semantics"
     >
       <div className="container">
         <div className="fc-hero-layout">
@@ -388,14 +381,12 @@ function Semantics() {
     </section>
   )
 }
-
 const previewWave = range(94).map((i) => {
   const envelope = (n: number, width: number) => Math.exp(-(((n - i) / width) ** 2))
   const amplitude = 0.15 + 0.85 * Math.abs(Math.sin(1.74 * i + Math.sin(i / 5)))
   return 4 + amplitude * (envelope(18, 8) * 72 + envelope(48, 6) * 90 + envelope(65, 10) * 58)
 })
 const waveCache = new Map<string, Promise<number[]>>()
-
 // Decoding the local recording offline never opens an input device or starts playback.
 function readWave(name: string) {
   if (!waveCache.has(name)) {
@@ -421,7 +412,6 @@ function readWave(name: string) {
   }
   return waveCache.get(name)!
 }
-
 function Waveform({
   transcript,
   audio,
@@ -496,7 +486,6 @@ function Waveform({
     </svg>
   )
 }
-
 function SpeechSample({ transcript, waveform = false }: { transcript: Localized; waveform?: boolean }) {
   const { t, language } = useSettings()
   const zh = language === 'zh'
@@ -564,7 +553,6 @@ function SpeechSample({ transcript, waveform = false }: { transcript: Localized;
     </div>
   )
 }
-
 function Portal({ depth, blocked, zh }: { depth: boolean; blocked: boolean; zh: boolean }) {
   const color = (light: string, dark: string) => (depth ? dark : light)
   return (
@@ -703,7 +691,6 @@ function Portal({ depth, blocked, zh }: { depth: boolean; blocked: boolean; zh: 
     </svg>
   )
 }
-
 function Depth() {
   const { language } = useSettings()
   const zh = language === 'zh'
@@ -713,8 +700,6 @@ function Depth() {
     <section
       className="fc-block section-dark"
       id="depth"
-      data-chapter-zh="多模态深度感知"
-      data-chapter-en="Multimodal depth"
     >
       <div className="container fc-split fc-depth">
         <div className="fc-model">
@@ -786,7 +771,6 @@ function Depth() {
     </section>
   )
 }
-
 const movementOptions: [MovementMode, string, string, string, string][] = [
   [
     'user',
@@ -810,7 +794,6 @@ const movementOptions: [MovementMode, string, string, string, string][] = [
     'Awaiting validation. Separating both contributions when each person moves needs further testing.',
   ],
 ]
-
 function MotionLab() {
   const { language, reducedMotion } = useSettings()
   const zh = language === 'zh'
@@ -850,8 +833,6 @@ function MotionLab() {
     <section
       className="fc-block section-light"
       id="dynamics"
-      data-chapter-zh="动态环境理解"
-      data-chapter-en="Relative motion"
     >
       <div className="container fc-motion">
         <Chapter index={2}>
@@ -927,7 +908,6 @@ function MotionLab() {
     </section>
   )
 }
-
 const alertSteps = [
   [
     '环境变化',
@@ -966,7 +946,6 @@ const alertSteps = [
     'The person has turned away. The pending alert is no longer relevant and is cancelled.',
   ],
 ]
-
 function AlertLab() {
   const { language, reducedMotion } = useSettings()
   const zh = language === 'zh'
@@ -989,8 +968,6 @@ function AlertLab() {
     <section
       className="fc-block section-dark"
       id="proactive"
-      data-chapter-zh="主动式提醒"
-      data-chapter-en="Proactive alerts"
     >
       <div className="container fc-alerts">
         <Chapter index={3}>
@@ -1054,7 +1031,6 @@ function AlertLab() {
     </section>
   )
 }
-
 const samples = [helloTranscript, ...scenes.map((scene) => scene.transcript), uncertainTranscript]
 const voiceNotes = [
   [
@@ -1088,7 +1064,6 @@ const voiceNotes = [
     'When wearing the phone, reduce accidental touches from clothing.',
   ],
 ]
-
 function VoiceLab() {
   const { language } = useSettings()
   const zh = language === 'zh'
@@ -1097,8 +1072,6 @@ function VoiceLab() {
     <section
       className="fc-block section-light"
       id="voice"
-      data-chapter-zh="自然语音交互"
-      data-chapter-en="Voice interaction"
     >
       <div className="container">
         <div className="fc-split fc-audio">
@@ -1152,7 +1125,6 @@ function VoiceLab() {
     </section>
   )
 }
-
 export default function Features() {
   return (
     <div className="fc-page">
