@@ -295,7 +295,7 @@ export default function About() {
           </div>
           <div className="ed-disclosures">
             {research.map(([cn, en, body, detail], i) => (
-              <details key={en} open={i === 0}>
+              <details key={en} name="research" open={i === 0}>
                 <summary>
                   <span>
                     {zh ? cn : en}

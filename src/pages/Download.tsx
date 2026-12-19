@@ -250,7 +250,7 @@ export default function Download() {
           </div>
           <div className="ed-disclosures ed-faq">
             {faq.map(([question, answer]) => (
-              <details key={question}>
+              <details key={question} name="faq">
                 <summary>
                   <span>{question}</span>
                   <Plus size={22} aria-hidden="true" />

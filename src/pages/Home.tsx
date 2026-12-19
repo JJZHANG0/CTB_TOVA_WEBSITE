@@ -13,6 +13,7 @@ function Transcript({ i }: { i: number }) {
   const { play, pause, state, stop, replay } = useSpeech(t(scene.transcript), language)
   return (
     <details
+      name="scene-transcripts"
       onToggle={(e) => {
         if (!e.currentTarget.open) stop()
       }}
