@@ -20,15 +20,29 @@ const team: Member[] = [
   { id: 'member-6', nameZh: '成员 06', nameEn: 'Member 06', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
 ]
 
+const MAX_ANGLE = 1.02
+const MAX_STRETCH = 64
+const MIN_STRETCH = -14
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
+
 type SwingState = {
   angle: number
   velocity: number
+  stretch: number
+  stretchVelocity: number
+  tilt: number
+  tiltVelocity: number
   frame: number
   dragging: boolean
   pointerId: number
   startX: number
+  startY: number
+  startPointerAngle: number
   startAngle: number
-  lastX: number
+  startRadius: number
+  startStretch: number
+  anchorX: number
+  anchorY: number
   lastTime: number
   lastFrame: number
   moved: boolean
@@ -49,15 +63,25 @@ function Badge({
   const { language } = useSettings()
   const zh = language === 'zh'
   const swing = useRef<HTMLDivElement>(null)
+  const drop = useRef<HTMLDivElement>(null)
   const state = useRef<SwingState>({
     angle: 0,
     velocity: 0,
+    stretch: 0,
+    stretchVelocity: 0,
+    tilt: 0,
+    tiltVelocity: 0,
     frame: 0,
     dragging: false,
     pointerId: -1,
     startX: 0,
+    startY: 0,
+    startPointerAngle: 0,
     startAngle: 0,
-    lastX: 0,
+    startRadius: 0,
+    startStretch: 0,
+    anchorX: 0,
+    anchorY: 0,
     lastTime: 0,
     lastFrame: 0,
     moved: false,
@@ -65,8 +89,17 @@ function Badge({
   })
   const base = `${import.meta.env.BASE_URL}media/team/${member.id}`
 
-  const applyAngle = (angle: number) => {
-    if (swing.current) swing.current.style.transform = `rotate(${angle}rad)`
+  const applyPose = () => {
+    const current = state.current
+    if (swing.current) {
+      swing.current.style.transform = `rotate(${-current.angle}rad)`
+      swing.current.style.setProperty('--team-stretch', `${current.stretch}px`)
+      swing.current.style.setProperty(
+        '--team-stretch-norm',
+        `${clamp(current.stretch / MAX_STRETCH, 0, 1)}`,
+      )
+    }
+    if (drop.current) drop.current.style.transform = `rotate(${-current.tilt}rad)`
   }
 
   const tick = (now: number) => {
@@ -77,21 +110,62 @@ function Badge({
     }
     const dt = Math.min(Math.max((now - current.lastFrame) / 1000, 0), 0.032)
     current.lastFrame = now
-    const acceleration = -5.4 * Math.sin(current.angle) - 0.9 * current.velocity
-    current.velocity += acceleration * dt
+
+    // Elastic pendulum: gravity pulls the badge back, while the rope stretches
+    // from the swinging tension and settles with a damped bounce.
+    const angularAcceleration = -8.4 * Math.sin(current.angle) - 1.05 * current.velocity
+    current.velocity += angularAcceleration * dt
     current.angle += current.velocity * dt
-    if (Math.abs(current.angle) > 0.82) {
-      current.angle = Math.sign(current.angle) * 0.82
-      current.velocity = 0
+    if (Math.abs(current.angle) > MAX_ANGLE) {
+      current.angle = Math.sign(current.angle) * MAX_ANGLE
+      if (Math.sign(current.velocity) === Math.sign(current.angle)) current.velocity *= -0.3
     }
-    if (Math.abs(current.angle) < 0.002 && Math.abs(current.velocity) < 0.012) {
+
+    const tensionStretch = Math.min(22, current.velocity * current.velocity * 3.2)
+    const stretchAcceleration =
+      -32 * (current.stretch - tensionStretch) - 3.6 * current.stretchVelocity
+    current.stretchVelocity += stretchAcceleration * dt
+    current.stretch += current.stretchVelocity * dt
+    if (current.stretch > MAX_STRETCH + 10) {
+      current.stretch = MAX_STRETCH + 10
+      if (current.stretchVelocity > 0) current.stretchVelocity *= -0.25
+    }
+    if (current.stretch < MIN_STRETCH - 4) {
+      current.stretch = MIN_STRETCH - 4
+      if (current.stretchVelocity < 0) current.stretchVelocity *= -0.25
+    }
+
+    // The card lags behind the lanyard on its clip, so it never feels welded on.
+    const targetTilt = clamp(-current.velocity * 0.085, -0.26, 0.26)
+    const tiltAcceleration = -38 * (current.tilt - targetTilt) - 5.2 * current.tiltVelocity
+    current.tiltVelocity += tiltAcceleration * dt
+    current.tilt += current.tiltVelocity * dt
+    if (Math.abs(current.tilt) > 0.4) {
+      current.tilt = Math.sign(current.tilt) * 0.4
+      current.tiltVelocity *= -0.2
+    }
+
+    applyPose()
+
+    const settled =
+      Math.abs(current.angle) < 0.002 &&
+      Math.abs(current.velocity) < 0.018 &&
+      Math.abs(current.stretch) < 0.08 &&
+      Math.abs(current.stretchVelocity) < 0.6 &&
+      Math.abs(current.tilt) < 0.003 &&
+      Math.abs(current.tiltVelocity) < 0.03 &&
+      current.velocity * current.velocity * 3.2 < 0.05
+    if (settled) {
       current.angle = 0
       current.velocity = 0
+      current.stretch = 0
+      current.stretchVelocity = 0
+      current.tilt = 0
+      current.tiltVelocity = 0
       current.frame = 0
-      applyAngle(0)
+      applyPose()
       return
     }
-    applyAngle(current.angle)
     current.frame = requestAnimationFrame(tick)
   }
 
@@ -100,7 +174,11 @@ function Badge({
     if (reducedMotion) {
       current.angle = 0
       current.velocity = 0
-      applyAngle(0)
+      current.stretch = 0
+      current.stretchVelocity = 0
+      current.tilt = 0
+      current.tiltVelocity = 0
+      applyPose()
       return
     }
     if (!current.frame) {
@@ -114,9 +192,14 @@ function Badge({
     const current = state.current
     cancelAnimationFrame(current.frame)
     current.frame = 0
+    current.dragging = false
     current.angle = 0
     current.velocity = 0
-    applyAngle(0)
+    current.stretch = 0
+    current.stretchVelocity = 0
+    current.tilt = 0
+    current.tiltVelocity = 0
+    applyPose()
   }, [reducedMotion])
 
   useEffect(
@@ -129,35 +212,72 @@ function Badge({
   const down = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (reducedMotion) return
     if (event.pointerType === 'mouse' && event.button !== 0) return
+    const rig = swing.current
+    const stage = rig?.parentElement
+    if (!rig || !stage) return
     const current = state.current
     if (current.frame) cancelAnimationFrame(current.frame)
     current.frame = 0
+
+    const box = stage.getBoundingClientRect()
+    const anchorX = box.left + box.width / 2
+    const anchorY = box.top
+    const dx = event.clientX - anchorX
+    const dy = Math.max(24, event.clientY - anchorY)
+
     current.dragging = true
     current.pointerId = event.pointerId
     current.startX = event.clientX
+    current.startY = event.clientY
+    current.anchorX = anchorX
+    current.anchorY = anchorY
+    current.startPointerAngle = Math.atan2(dx, dy)
     current.startAngle = current.angle
-    current.lastX = event.clientX
+    current.startRadius = Math.hypot(dx, dy)
+    current.startStretch = current.stretch
     current.lastTime = performance.now()
+    current.velocity = 0
+    current.stretchVelocity = 0
     current.moved = false
     current.suppressClick = false
-    current.velocity = 0
     event.currentTarget.setPointerCapture(event.pointerId)
   }
 
   const move = (event: ReactPointerEvent<HTMLButtonElement>) => {
     const current = state.current
     if (!current.dragging || current.pointerId !== event.pointerId) return
-    const dx = event.clientX - current.startX
-    if (Math.abs(dx) > 5) current.moved = true
-    const next = Math.max(-0.62, Math.min(0.62, current.startAngle + dx / 235))
+    const dxTotal = event.clientX - current.startX
+    const dyTotal = event.clientY - current.startY
+    if (Math.hypot(dxTotal, dyTotal) > 6) current.moved = true
+
+    const dx = event.clientX - current.anchorX
+    const dy = Math.max(24, event.clientY - current.anchorY)
+    const pointerAngle = Math.atan2(dx, dy)
+    const nextAngle = clamp(
+      current.startAngle + pointerAngle - current.startPointerAngle,
+      -MAX_ANGLE,
+      MAX_ANGLE,
+    )
+    const radius = Math.hypot(dx, dy)
+    const nextStretch = clamp(
+      current.startStretch + radius - current.startRadius,
+      MIN_STRETCH,
+      MAX_STRETCH,
+    )
+
     const now = performance.now()
     const dt = Math.max((now - current.lastTime) / 1000, 0.008)
-    const instant = Math.max(-2.4, Math.min(2.4, (next - current.angle) / dt))
-    current.velocity = current.velocity * 0.68 + instant * 0.32
-    current.angle = next
-    current.lastX = event.clientX
+    const instantAngle = clamp((nextAngle - current.angle) / dt, -5.5, 5.5)
+    const instantStretch = clamp((nextStretch - current.stretch) / dt, -520, 520)
+    current.velocity = current.velocity * 0.55 + instantAngle * 0.45
+    current.stretchVelocity = current.stretchVelocity * 0.55 + instantStretch * 0.45
+    current.angle = nextAngle
+    current.stretch = nextStretch
+
+    const targetTilt = clamp(-current.velocity * 0.085, -0.26, 0.26)
+    current.tilt += (targetTilt - current.tilt) * 0.35
     current.lastTime = now
-    applyAngle(next)
+    applyPose()
   }
 
   const release = (event: ReactPointerEvent<HTMLButtonElement>) => {
@@ -170,11 +290,14 @@ function Badge({
     }
     if (current.moved) {
       current.suppressClick = true
-      current.velocity = Math.max(-2.2, Math.min(2.2, current.velocity))
       window.setTimeout(() => {
         current.suppressClick = false
       }, 0)
     }
+    const idle = Math.max(0, (performance.now() - current.lastTime) / 1000)
+    const decay = Math.exp(-idle * 14)
+    current.velocity = clamp(current.velocity * decay, -4.2, 4.2)
+    current.stretchVelocity = clamp(current.stretchVelocity * decay, -340, 340)
     startSwing()
   }
 
@@ -185,6 +308,11 @@ function Badge({
       return
     }
     onFlip()
+    if (!reducedMotion && Math.abs(current.angle) < 0.05 && Math.abs(current.stretch) < 0.5) {
+      current.velocity = current.angle >= 0 ? 0.42 : -0.42
+      current.stretchVelocity = -18
+      startSwing()
+    }
   }
 
   const name = zh ? member.nameZh : member.nameEn
@@ -195,60 +323,64 @@ function Badge({
 
   return (
     <div className={'team-badge' + (flipped ? ' is-flipped' : '')}>
-      <div className="team-badge-swing" ref={swing}>
-        <div className="team-badge-strap" aria-hidden="true">
-          <span>TOVA</span>
-        </div>
-        <div className="team-badge-clip" aria-hidden="true" />
-        <button
-          type="button"
-          className="team-badge-card"
-          aria-label={label}
-          aria-describedby="team-badges-hint"
-          aria-pressed={flipped}
-          onClick={click}
-          onPointerDown={down}
-          onPointerMove={move}
-          onPointerUp={release}
-          onPointerCancel={release}
-          draggable={false}
-        >
-          <span className="team-badge-card-inner" aria-hidden="true">
-            <span className="team-badge-face team-badge-front">
-              <span className="team-badge-slot" />
-              <span className="team-badge-photo">
-                <img
-                  src={`${base}-540.webp`}
-                  srcSet={`${base}-360.webp 360w, ${base}-540.webp 540w`}
-                  sizes="(max-width: 760px) 152px, 172px"
-                  width={360}
-                  height={480}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  draggable={false}
-                />
-                <span className="team-badge-photo-name">{member.nameEn}</span>
+      <div className="team-badge-stage">
+        <div className="team-badge-swing" ref={swing}>
+          <div className="team-badge-strap" aria-hidden="true">
+            <span>TOVA</span>
+          </div>
+          <div className="team-badge-clip" aria-hidden="true" />
+          <div className="team-badge-drop" ref={drop}>
+            <button
+              type="button"
+              className="team-badge-card"
+              aria-label={label}
+              aria-describedby="team-badges-hint"
+              aria-pressed={flipped}
+              onClick={click}
+              onPointerDown={down}
+              onPointerMove={move}
+              onPointerUp={release}
+              onPointerCancel={release}
+              draggable={false}
+            >
+              <span className="team-badge-card-inner" aria-hidden="true">
+                <span className="team-badge-face team-badge-front">
+                  <span className="team-badge-slot" />
+                  <span className="team-badge-photo">
+                    <img
+                      src={`${base}-540.webp`}
+                      srcSet={`${base}-360.webp 360w, ${base}-540.webp 540w`}
+                      sizes="(max-width: 760px) 152px, 172px"
+                      width={360}
+                      height={480}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                    />
+                    <span className="team-badge-photo-name">{member.nameEn}</span>
+                  </span>
+                </span>
+                <span className="team-badge-face team-badge-back">
+                  <span className="team-badge-slot" />
+                  <span className="team-badge-back-mark">TOVA / TEAM</span>
+                  <strong className="team-badge-back-name">{name}</strong>
+                  <span className="team-badge-back-line" />
+                  <span className="team-badge-back-role">{role}</span>
+                  <span className="team-badge-back-note">
+                    {zh
+                      ? '把空间信息变成清晰、可控的提醒。'
+                      : 'Making spatial information clear and controllable.'}
+                  </span>
+                </span>
               </span>
-            </span>
-            <span className="team-badge-face team-badge-back">
-              <span className="team-badge-slot" />
-              <span className="team-badge-back-mark">TOVA / TEAM</span>
-              <strong className="team-badge-back-name">{name}</strong>
-              <span className="team-badge-back-line" />
-              <span className="team-badge-back-role">{role}</span>
-              <span className="team-badge-back-note">
-                {zh
-                  ? '把空间信息变成清晰、可控的提醒。'
-                  : 'Making spatial information clear and controllable.'}
-              </span>
-            </span>
-          </span>
-        </button>
-        <div className="team-badge-meta">
-          <strong>{name}</strong>
-          <span>{role}</span>
+            </button>
+          </div>
         </div>
+      </div>
+      <div className="team-badge-meta">
+        <strong>{name}</strong>
+        <span>{role}</span>
       </div>
     </div>
   )
@@ -275,7 +407,7 @@ export default function TeamBadges() {
         </div>
       </div>
       <p className="team-badges-hint" id="team-badges-hint">
-        {zh ? '拖拽 · 摆动 · 翻转' : 'Drag · Swing · Flip'}
+        {zh ? '拖拽 · 拉伸 · 翻转' : 'Drag · Stretch · Flip'}
       </p>
     </div>
   )
