@@ -10,6 +10,45 @@
     />
     <link rel="icon" type="image/png" sizes="64x64" href="%BASE_URL%media/brand/favicon.png" />
     <title>TOVA｜听见身边的变化</title>
+    <style>
+      html {
+        background: #07172d;
+      }
+      html[data-intro] body {
+        background: #04101f;
+      }
+      html[data-intro='pending'] #root {
+        opacity: 0;
+      }
+      html[data-intro='pending'],
+      html[data-intro='playing'] {
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+    </style>
+    <script>
+      ;(function () {
+        try {
+          var base = '%BASE_URL%'.replace(/\/+$/, '')
+          var path = location.pathname.replace(/index\.html$/, '').replace(/\/+$/, '')
+          if (path !== base) return
+          var stored = localStorage.getItem('tova-reduced-motion')
+          var reduce =
+            stored === null
+              ? matchMedia('(prefers-reduced-motion: reduce)').matches
+              : stored === 'true'
+          if (reduce) return
+          document.documentElement.dataset.intro = 'pending'
+          setTimeout(function () {
+            if (document.documentElement.dataset.intro === 'pending') {
+              document.documentElement.dataset.intro = 'done'
+            }
+          }, 6000)
+        } catch (error) {
+          /* The intro also checks reduced-motion settings after React mounts. */
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
