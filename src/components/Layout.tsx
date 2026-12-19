@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { Accessibility, ArrowUp, Check, ChevronDown, Globe2, Menu, X } from 'lucide-react'
 import Logo from './Logo'
@@ -195,7 +195,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       'TOVA ｜ ' +
       (path === '/' ? (zh ? '听见身边的变化。' : 'Hear the world around you.') : item ? t(item.label) : '404')
   }, [path, t, zh])
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!hash) {
       window.scrollTo({ top: 0, behavior: 'instant' })
       if (key !== 'default') document.getElementById('main-content')?.focus({ preventScroll: true })

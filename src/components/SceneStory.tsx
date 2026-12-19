@@ -30,16 +30,19 @@ function Product({ reveal }: { reveal: number }) {
   const { language } = useSettings()
   const zh = language === 'zh'
   const [screen, setScreen] = useState(0)
+  const pocketOpacity = clamp((reveal - 0.5) / 0.35)
+  const copyOpacity = clamp((reveal - 0.58) / 0.32)
+  const copyShift = (1 - clamp((reveal - 0.5) / 0.5)) * 48
   return (
     <div className="product-wrap container" inert={reveal < 0.86} aria-hidden={reveal < 0.86}>
-      <div className="pocket" style={{ opacity: clamp((reveal - 0.14) * 2) }}>
+      <div className="pocket" style={{ opacity: pocketOpacity }}>
         <Suspense fallback={null}>
-          <PhoneCanvas view={screens[screen][0]} reveal={clamp((reveal - 0.74) * 4)} />
+          <PhoneCanvas view={screens[screen][0]} reveal={clamp((reveal - 0.5) / 0.4)} />
         </Suspense>
       </div>
       <div
         className="product-copy"
-        style={{ opacity: clamp((reveal - 0.66) * 3), transform: 'translateY(' + (1 - reveal) * 65 + 'px)' }}
+        style={{ opacity: copyOpacity, transform: `translateY(${copyShift}px)` }}
       >
         <div className="kicker">
           <Signal /> TOVA <span>/</span> iOS
@@ -93,7 +96,6 @@ export default function SceneStory() {
   const zh = language === 'zh'
   const focusPhone = useRef(false)
   const root = useRef<HTMLElement>(null)
-  const art = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const [index, setIndex] = useState(0)
   const [reveal, setReveal] = useState(0)
@@ -106,6 +108,8 @@ export default function SceneStory() {
     busy = playing || voice.state === 'paused'
   const opening = index === 0 && !exploring
   const atPhone = reveal >= 0.86
+  const atProduct = reveal >= 0.5
+  const sceneGone = reveal >= 0.5
   const move = (n: number) => {
     focusPhone.current = n === 4 && !!stage.current?.contains(document.activeElement)
     const section = root.current,
@@ -133,21 +137,6 @@ export default function SceneStory() {
       const exit = clamp((now - 3.9) / 0.98)
       const progress = reducedMotion ? Number(exit >= 0.5) : exit * exit * (3 - 2 * exit)
       setReveal(progress)
-      // Project the actual front glass into the local bounds of the scan.
-      const device = viewer.querySelector<HTMLElement>('.pocket')
-      if (art.current && device && progress > 0) {
-        const rect = device.getBoundingClientRect(),
-          canvas = art.current.getBoundingClientRect()
-        const h = Math.min(rect.height * 0.94, rect.width * 1.68) * 0.962
-        const w = h * 0.461,
-          x = rect.left + rect.width / 2 - canvas.left,
-          y = rect.top + rect.height / 2 - canvas.top
-        const amount = clamp(progress / 0.74)
-        const inset = [y - h / 2, canvas.width - x - w / 2, canvas.height - y - h / 2, x - w / 2]
-          .map((n) => n * amount + 'px')
-          .join(' ')
-        art.current.style.clipPath = 'inset(' + inset + ' round ' + w * 0.136 * amount + 'px)'
-      } else if (art.current) art.current.style.clipPath = 'none'
       if (step !== 2) setFinding(false)
     }
     const schedule = () => {
@@ -167,16 +156,14 @@ export default function SceneStory() {
   }, [reducedMotion, loadPhone])
   const stopVoice = voice.stop
   useEffect(() => {
-    if (atPhone) {
-      stopVoice()
-      if (focusPhone.current) {
-        stage.current
-          ?.querySelector<HTMLButtonElement>('.shot-switch [aria-pressed=true]')
-          ?.focus({ preventScroll: true })
-        focusPhone.current = false
-      }
+    if (sceneGone || atPhone) stopVoice()
+    if (atPhone && focusPhone.current) {
+      stage.current
+        ?.querySelector<HTMLButtonElement>('.shot-switch [aria-pressed=true]')
+        ?.focus({ preventScroll: true })
+      focusPhone.current = false
     }
-  }, [atPhone, stopVoice])
+  }, [atPhone, sceneGone, stopVoice])
   const select = (i: number) => {
     if (i === index && !opening && !atPhone) return
     setExploring(true)
@@ -205,9 +192,9 @@ export default function SceneStory() {
       voice.replay()
     } else move(index + 1)
   }
-  const opacity = clamp(1 - reveal * 2.15)
-  const chapterZh = atPhone ? '空间助手' : opening ? '开场' : `${scene.number} · ${scene.name.zh}`
-  const chapterEn = atPhone ? 'Spatial assistant' : opening ? 'Opening' : `${scene.number} · ${scene.name.en}`
+  const opacity = clamp(1 - reveal / 0.5)
+  const chapterZh = atProduct ? '空间助手' : opening ? '开场' : `${scene.number} · ${scene.name.zh}`
+  const chapterEn = atProduct ? 'Spatial assistant' : opening ? 'Opening' : `${scene.number} · ${scene.name.en}`
   const spokenLine = index === 1 ? t(scene.status) : t(scene.transcript)
   const playbackLabel = playing
     ? zh
@@ -234,9 +221,8 @@ export default function SceneStory() {
         </a>
         {loadPhone && <Product reveal={reveal} />}
         <div
-          ref={art}
           className={'art art-' + scene.id}
-          style={{ opacity: clamp((1 - reveal) * 4.1) }}
+          style={{ opacity }}
           aria-hidden="true"
         >
           <picture className="poster">
