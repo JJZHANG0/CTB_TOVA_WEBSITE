@@ -101,14 +101,14 @@ function Badge({
   const applyPose = () => {
     const current = state.current
     if (swing.current) {
-      const twist = clamp(current.velocity * 7.5 + current.angle * 10, -18, 18)
+      const twist = clamp(Math.abs(current.velocity * 7.5 + current.angle * 10), 0, 18)
       swing.current.style.transform = `rotate(${-current.angle}rad)`
       swing.current.style.setProperty('--team-stretch', `${current.stretch}px`)
       swing.current.style.setProperty(
         '--team-stretch-norm',
         `${clamp(current.stretch / MAX_STRETCH, 0, 1)}`,
       )
-      swing.current.style.setProperty('--team-twist', `${twist}deg`)
+      swing.current.style.setProperty('--team-pinch', `${twist / 18}`)
     }
     if (drop.current) drop.current.style.transform = `rotate(${-current.tilt}rad)`
   }
