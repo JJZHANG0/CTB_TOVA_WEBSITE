@@ -618,7 +618,4 @@ html[data-high-contrast='true'] .team-badge-card:focus-visible {
   .team-badges-scroll {
     scroll-snap-type: x proximity;
   }
-  .team-badge-back-note {
-    display: none;
-  }
 }

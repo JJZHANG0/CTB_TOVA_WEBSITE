@@ -9,15 +9,65 @@ type Member = {
   nameEn: string
   roleZh: string
   roleEn: string
+  contributionZh: string
+  contributionEn: string
 }
 
 const team: Member[] = [
-  { id: 'member-1', nameZh: 'Michael', nameEn: 'Michael', roleZh: 'CTO（首席技术官）', roleEn: 'CTO (Chief Technology Officer)' },
-  { id: 'member-2', nameZh: 'Sally', nameEn: 'Sally', roleZh: 'CEO 兼队长（首席执行官）', roleEn: 'CEO & Team Lead (Chief Executive Officer)' },
-  { id: 'member-3', nameZh: 'Lucas', nameEn: 'Lucas', roleZh: 'CIO（首席信息官）', roleEn: 'CIO (Chief Information Officer)' },
-  { id: 'member-4', nameZh: 'Siri', nameEn: 'Siri', roleZh: 'CMO（首席营销官）', roleEn: 'CMO (Chief Marketing Officer)' },
-  { id: 'member-5', nameZh: 'David', nameEn: 'David', roleZh: 'CPO（首席产品官）', roleEn: 'CPO (Chief Product Officer)' },
-  { id: 'member-6', nameZh: 'Kavin', nameEn: 'Kavin', roleZh: 'COO（首席运营官）', roleEn: 'COO (Chief Operating Officer)' },
+  {
+    id: 'member-1',
+    nameZh: 'Michael',
+    nameEn: 'Michael',
+    roleZh: 'CTO（首席技术官）',
+    roleEn: 'CTO (Chief Technology Officer)',
+    contributionZh: 'TOVA App 主要开发',
+    contributionEn: 'Lead developer of the TOVA app',
+  },
+  {
+    id: 'member-2',
+    nameZh: 'Sally',
+    nameEn: 'Sally',
+    roleZh: 'CEO 兼队长（首席执行官）',
+    roleEn: 'CEO & Team Lead (Chief Executive Officer)',
+    contributionZh: '整体项目策划',
+    contributionEn: 'Overall project planning',
+  },
+  {
+    id: 'member-3',
+    nameZh: 'Lucas',
+    nameEn: 'Lucas',
+    roleZh: 'CIO（首席信息官）',
+    roleEn: 'CIO (Chief Information Officer)',
+    contributionZh: '产品网站开发与优化',
+    contributionEn: 'Product website development & optimization',
+  },
+  {
+    id: 'member-4',
+    nameZh: 'Siri',
+    nameEn: 'Siri',
+    roleZh: 'CMO（首席营销官）',
+    roleEn: 'CMO (Chief Marketing Officer)',
+    contributionZh: '项目市场运营',
+    contributionEn: 'Project marketing & operations',
+  },
+  {
+    id: 'member-5',
+    nameZh: 'David',
+    nameEn: 'David',
+    roleZh: 'CPO（首席产品官）',
+    roleEn: 'CPO (Chief Product Officer)',
+    contributionZh: '负责产品战略、产品路线图',
+    contributionEn: 'Product strategy & product roadmap',
+  },
+  {
+    id: 'member-6',
+    nameZh: 'Kavin',
+    nameEn: 'Kavin',
+    roleZh: 'COO（首席运营官）',
+    roleEn: 'COO (Chief Operating Officer)',
+    contributionZh: '产品维护与运营',
+    contributionEn: 'Product maintenance & operations',
+  },
 ]
 
 const AUTO_SWING_VELOCITY = 2.24
@@ -333,9 +383,10 @@ function Badge({
 
   const name = zh ? member.nameZh : member.nameEn
   const role = zh ? member.roleZh : member.roleEn
+  const contribution = zh ? member.contributionZh : member.contributionEn
   const label = zh
-    ? `${name}，${role}。${flipped ? '已显示背面，点击翻回正面' : '点击翻转查看背面'}`
-    : `${name}, ${role}. ${flipped ? 'Back shown. Activate to return to the front' : 'Activate to flip the badge'}`
+    ? `${name}，${role}。${contribution}。${flipped ? '已显示背面，点击翻回正面' : '点击翻转查看背面'}`
+    : `${name}, ${role}. ${contribution}. ${flipped ? 'Back shown. Activate to return to the front' : 'Activate to flip the badge'}`
 
   return (
     <div className={'team-badge' + (flipped ? ' is-flipped' : '')}>
@@ -389,11 +440,7 @@ function Badge({
                   <strong className="team-badge-back-name">{name}</strong>
                   <span className="team-badge-back-line" />
                   <span className="team-badge-back-role">{role}</span>
-                  <span className="team-badge-back-note">
-                    {zh
-                      ? '把空间信息变成清晰、可控的提醒。'
-                      : 'Making spatial information clear and controllable.'}
-                  </span>
+                  <span className="team-badge-back-note">{contribution}</span>
                 </span>
               </span>
               </button>
