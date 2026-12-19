@@ -11,14 +11,14 @@ type Member = {
   roleEn: string
 }
 
-// Replace the placeholder names and roles here when final team copy is available.
+// Replace the placeholder roles here when final team copy is available.
 const team: Member[] = [
-  { id: 'member-1', nameZh: '成员 01', nameEn: 'Member 01', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
-  { id: 'member-2', nameZh: '成员 02', nameEn: 'Member 02', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
-  { id: 'member-3', nameZh: '成员 03', nameEn: 'Member 03', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
-  { id: 'member-4', nameZh: '成员 04', nameEn: 'Member 04', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
-  { id: 'member-5', nameZh: '成员 05', nameEn: 'Member 05', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
-  { id: 'member-6', nameZh: '成员 06', nameEn: 'Member 06', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
+  { id: 'member-1', nameZh: 'Michael', nameEn: 'Michael', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
+  { id: 'member-2', nameZh: 'Sally', nameEn: 'Sally', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
+  { id: 'member-3', nameZh: 'Lucas', nameEn: 'Lucas', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
+  { id: 'member-4', nameZh: 'Siri', nameEn: 'Siri', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
+  { id: 'member-5', nameZh: 'David', nameEn: 'David', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
+  { id: 'member-6', nameZh: 'Kavin', nameEn: 'Kavin', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
 ]
 
 const AUTO_SWING_VELOCITY = 2.24
