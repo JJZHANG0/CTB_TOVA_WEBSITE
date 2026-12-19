@@ -62,7 +62,7 @@ function Header({ path }: { path: string }) {
               className="tool-action"
               type="button"
               aria-expanded={panel === 'language'}
-              aria-label={zh ? '选择语言' : 'Select language'}
+              aria-label={zh ? '中文，选择语言' : 'EN, select language'}
               onClick={() => setPanel(panel === 'language' ? null : 'language')}
             >
               <Globe2 size={18} />

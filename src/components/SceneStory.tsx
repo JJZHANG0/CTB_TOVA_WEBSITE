@@ -206,6 +206,16 @@ export default function SceneStory() {
     } else move(index + 1)
   }
   const opacity = clamp(1 - reveal * 2.15)
+  const spokenLine = index === 1 ? t(scene.status) : t(scene.transcript)
+  const playbackLabel = playing
+    ? zh
+      ? '暂停语音'
+      : 'Pause voice'
+    : busy
+      ? zh
+        ? '继续语音'
+        : 'Resume voice'
+      : t(scene.voice)
 
   return (
     <section
@@ -347,17 +357,7 @@ export default function SceneStory() {
               <button
                 type="button"
                 onClick={demo}
-                aria-label={
-                  playing
-                    ? zh
-                      ? '暂停语音'
-                      : 'Pause voice'
-                    : busy
-                      ? zh
-                        ? '继续语音'
-                        : 'Resume voice'
-                      : t(scene.voice)
-                }
+                aria-label={`${playbackLabel}${zh ? '：' : ': '}${spokenLine}`}
               >
                 {busy ? (
                   playing ? (
@@ -368,7 +368,7 @@ export default function SceneStory() {
                 ) : (
                   <Signal />
                 )}
-                <span>{index === 1 ? t(scene.status) : t(scene.transcript)}</span>
+                <span>{spokenLine}</span>
                 {!busy && <Play className="mini-play" size={13} fill="currentColor" />}
               </button>
               {busy && (
