@@ -20,6 +20,8 @@ const team: Member[] = [
   { id: 'member-6', nameZh: '成员 06', nameEn: 'Member 06', roleZh: 'TOVA 小队', roleEn: 'Team TOVA' },
 ]
 
+const FLIP_MS = 720
+const AUTO_SWING_VELOCITY = 2.24
 const MAX_ANGLE = 1.02
 const MAX_STRETCH = 64
 const MIN_STRETCH = -14
@@ -64,6 +66,7 @@ function Badge({
   const zh = language === 'zh'
   const swing = useRef<HTMLDivElement>(null)
   const drop = useRef<HTMLDivElement>(null)
+  const autoSwingTimer = useRef<number | undefined>(undefined)
   const state = useRef<SwingState>({
     angle: 0,
     velocity: 0,
@@ -89,15 +92,23 @@ function Badge({
   })
   const base = `${import.meta.env.BASE_URL}media/team/${member.id}`
 
+  const clearAutoSwing = () => {
+    if (autoSwingTimer.current === undefined) return
+    window.clearTimeout(autoSwingTimer.current)
+    autoSwingTimer.current = undefined
+  }
+
   const applyPose = () => {
     const current = state.current
     if (swing.current) {
+      const twist = clamp(current.velocity * 7.5 + current.angle * 10, -18, 18)
       swing.current.style.transform = `rotate(${-current.angle}rad)`
       swing.current.style.setProperty('--team-stretch', `${current.stretch}px`)
       swing.current.style.setProperty(
         '--team-stretch-norm',
         `${clamp(current.stretch / MAX_STRETCH, 0, 1)}`,
       )
+      swing.current.style.setProperty('--team-twist', `${twist}deg`)
     }
     if (drop.current) drop.current.style.transform = `rotate(${-current.tilt}rad)`
   }
@@ -113,7 +124,7 @@ function Badge({
 
     // Elastic pendulum: gravity pulls the badge back, while the rope stretches
     // from the swinging tension and settles with a damped bounce.
-    const angularAcceleration = -8.4 * Math.sin(current.angle) - 1.05 * current.velocity
+    const angularAcceleration = -14 * Math.sin(current.angle) - 2.1 * current.velocity
     current.velocity += angularAcceleration * dt
     current.angle += current.velocity * dt
     if (Math.abs(current.angle) > MAX_ANGLE) {
@@ -148,12 +159,12 @@ function Badge({
     applyPose()
 
     const settled =
-      Math.abs(current.angle) < 0.002 &&
-      Math.abs(current.velocity) < 0.018 &&
-      Math.abs(current.stretch) < 0.08 &&
-      Math.abs(current.stretchVelocity) < 0.6 &&
-      Math.abs(current.tilt) < 0.003 &&
-      Math.abs(current.tiltVelocity) < 0.03 &&
+      Math.abs(current.angle) < 0.004 &&
+      Math.abs(current.velocity) < 0.025 &&
+      Math.abs(current.stretch) < 0.1 &&
+      Math.abs(current.stretchVelocity) < 0.8 &&
+      Math.abs(current.tilt) < 0.004 &&
+      Math.abs(current.tiltVelocity) < 0.04 &&
       current.velocity * current.velocity * 3.2 < 0.05
     if (settled) {
       current.angle = 0
@@ -189,6 +200,7 @@ function Badge({
 
   useEffect(() => {
     if (!reducedMotion) return
+    clearAutoSwing()
     const current = state.current
     cancelAnimationFrame(current.frame)
     current.frame = 0
@@ -205,6 +217,9 @@ function Badge({
   useEffect(
     () => () => {
       cancelAnimationFrame(state.current.frame)
+      if (autoSwingTimer.current !== undefined) {
+        window.clearTimeout(autoSwingTimer.current)
+      }
     },
     [],
   )
@@ -215,6 +230,7 @@ function Badge({
     const rig = swing.current
     const stage = rig?.parentElement
     if (!rig || !stage) return
+    clearAutoSwing()
     const current = state.current
     if (current.frame) cancelAnimationFrame(current.frame)
     current.frame = 0
@@ -308,11 +324,19 @@ function Badge({
       return
     }
     onFlip()
-    if (!reducedMotion && Math.abs(current.angle) < 0.05 && Math.abs(current.stretch) < 0.5) {
-      current.velocity = current.angle >= 0 ? 0.42 : -0.42
-      current.stretchVelocity = -18
+    clearAutoSwing()
+    if (reducedMotion) return
+
+    // Wait for the 3D flip to settle, then give the badge a decaying pendulum swing.
+    const direction = flipped ? -1 : 1
+    autoSwingTimer.current = window.setTimeout(() => {
+      autoSwingTimer.current = undefined
+      const latest = state.current
+      if (latest.dragging) return
+      latest.velocity = direction * AUTO_SWING_VELOCITY
+      latest.stretchVelocity = 22
       startSwing()
-    }
+    }, FLIP_MS)
   }
 
   const name = zh ? member.nameZh : member.nameEn
