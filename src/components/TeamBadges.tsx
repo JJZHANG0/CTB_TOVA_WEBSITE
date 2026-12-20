@@ -61,8 +61,8 @@ const team: Member[] = [
   },
   {
     id: 'member-6',
-    nameZh: 'Kavin',
-    nameEn: 'Kavin',
+    nameZh: 'Kevin',
+    nameEn: 'Kevin',
     roleZh: 'COO（首席运营官）',
     roleEn: 'COO (Chief Operating Officer)',
     contributionZh: '产品维护与运营',

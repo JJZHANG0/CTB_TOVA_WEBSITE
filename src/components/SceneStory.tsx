@@ -15,7 +15,7 @@ const screens: [PhoneView, string, string][] = [
   ['safety', '防误触感知', 'Touch protection'],
   ['settings', '设置', 'Settings'],
 ]
-const SCREEN_INTERVAL = 3000
+const SCREEN_INTERVAL = 1000
 const clamp = (n: number) => Math.min(1, Math.max(0, n))
 function Signal({ playing = false }: { playing?: boolean }) {
   return (
