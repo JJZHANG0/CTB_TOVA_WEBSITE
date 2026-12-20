@@ -192,7 +192,7 @@ function Badge({
     }
 
     const flipAcceleration =
-      (current.flipTarget - current.flip) * 170 - current.flipVelocity * 15
+      (current.flipTarget - current.flip) * 42 - current.flipVelocity * 8.2
     current.flipVelocity += flipAcceleration * dt
     current.flip += current.flipVelocity * dt
 
@@ -459,9 +459,9 @@ function Badge({
     // a small damped sway so the card never snaps dead on its hinge.
     const direction = target - current.flip
     current.flipVelocity = clamp(
-      current.flipVelocity * 0.5 + direction * 2.6,
-      -3.8,
-      3.8,
+      current.flipVelocity * 0.5 + direction * 1.15,
+      -2.2,
+      2.2,
     )
     current.velocity = clamp(current.velocity * 0.35 + direction * 0.3, -1.3, 1.3)
     current.angle = clamp(current.angle * 0.4, -0.2, 0.2)
