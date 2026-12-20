@@ -107,6 +107,12 @@ export default function Download() {
         : 'An incompatible depth sensor, an obscured entrance or an outdated reading can prevent a reliable estimate. Silence does not mean the path is clear.',
     ],
     [
+      zh ? '「空间记忆」能做什么？' : 'What does spatial memory do?',
+      zh
+        ? '行走时，TOVA 会用摄像头观察，记住走过的路线，并把沿途的标牌、店招标在路线上；走到相应位置时，它会告诉你这里有什么。位置为估算，暂停、结束或退到后台时本次路线即清空，空白处不代表可通行。它只是辅助提示，不能替代盲杖、导盲犬或独立导航。'
+        : 'As you walk, TOVA uses the camera to observe and remember your route, marking signs and shopfronts along the way. When you reach a marked place, it tells you what is here. Positions are estimates; the current route clears when you pause, end or leave the app, and empty areas do not mean the way is clear. It is an assistive prompt and does not replace a cane, guide dog or independent navigation.',
+    ],
+    [
       zh ? 'TOVA 能判断什么时候可以过街吗？' : 'Can TOVA tell me when to cross a street?',
       zh
         ? '不能。即使识别到交通标识，也无法由此确定车辆、路况和其他人的动向。请继续使用原有出行辅助工具，必要时寻求他人帮助。'

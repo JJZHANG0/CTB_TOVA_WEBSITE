@@ -222,8 +222,8 @@
 }
 .fc-index {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: clamp(14px, 2vw, 36px);
+  grid-template-columns: repeat(6, 1fr);
+  gap: clamp(10px, 1.45vw, 26px);
 }
 .fc-index a {
   border-top: 1px solid #b3c6d4;

@@ -20,12 +20,14 @@ import { useSpeech, type SpeechState } from '../hooks/useSpeech'
 import StepTrial from '../components/StepTrial'
 import type { MovementMode } from '../components/DynamicsCanvas'
 import './features.css'
+import RouteMemory from '../components/RouteMemory'
 const DynamicsCanvas = lazy(() => import('../components/DynamicsCanvas'))
 const chapters = [
   ['semantics', '空间语义理解', 'Spatial semantics'],
   ['depth', '多模态深度感知', 'Multimodal depth'],
   ['dynamics', '动态环境理解', 'Relative motion'],
   ['proactive', '主动式提醒', 'Proactive alerts'],
+  ['memory', '空间记忆', 'Route memory'],
   ['voice', '自然语音交互', 'Voice interaction'],
 ]
 const questions = [
@@ -368,7 +370,7 @@ function Semantics() {
             </p>
           </div>
         </div>
-        <nav className="fc-index" aria-label={zh ? '五项核心功能' : 'Five core features'}>
+        <nav className="fc-index" aria-label={zh ? '六项核心功能' : 'Six core features'}>
           {chapters.map(([id, cn, en], i) => (
             <a href={`#${id}`} key={id}>
               <small>0{i + 1}</small>
@@ -1076,7 +1078,7 @@ function VoiceLab() {
       <div className="container">
         <div className="fc-split fc-audio">
           <div>
-            <Chapter index={4}>
+            <Chapter index={5}>
               {zh
                 ? '从一句“诶，我在”开始。选择一段应用内原声，听听 TOVA 怎样回应。网页不会使用你的麦克风或相机。'
                 : 'Start with a simple greeting. English previews use synthesized speech. Switch to Chinese for original app recordings. No microphone or camera is needed.'}
@@ -1132,6 +1134,7 @@ export default function Features() {
       <Depth />
       <MotionLab />
       <AlertLab />
+      <RouteMemory />
       <VoiceLab />
     </div>
   )

@@ -64,8 +64,8 @@ function Product({ reveal }: { reveal: number }) {
         </h2>
         <p>
           {zh
-            ? '通过一部 iPhone，探索视觉、深度与自然语音共同带来的辅助体验。'
-            : 'Explore an iPhone experience that brings together vision, depth and natural speech.'}
+            ? '通过一部 iPhone，探索视觉、深度、空间记忆与自然语音共同带来的辅助体验。'
+            : 'Explore an iPhone experience that brings together vision, depth, spatial memory and natural speech.'}
         </p>
         <div
           className="shot-switch"
