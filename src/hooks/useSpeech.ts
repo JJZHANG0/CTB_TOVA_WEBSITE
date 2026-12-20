@@ -7,7 +7,7 @@ recordings.set(helloTranscript.zh, 'hello')
 recordings.set(uncertainTranscript.zh, 'gallery-uncertain')
 let current: (() => void) | null = null
 
-export function useSpeech(text: string, language: 'zh' | 'en') {
+export function useSpeech(text: string, language: 'zh' | 'en', file?: string) {
   const [state, setState] = useState<SpeechState>('idle')
   const audio = useRef<HTMLAudioElement | null>(null)
   const speech = useRef<SpeechSynthesisUtterance | null>(null)
@@ -29,13 +29,13 @@ export function useSpeech(text: string, language: 'zh' | 'en') {
   const replay = useCallback(() => {
     current?.()
     current = stop
-    const file = language === 'zh' && recordings.get(text)
+    const recording = file ?? (language === 'zh' ? recordings.get(text) : undefined)
     const failed = () => {
       stop()
       setState('unavailable')
     }
-    if (file) {
-      const player = new Audio(`${import.meta.env.BASE_URL}media/voice/${file}.mp3`)
+    if (recording) {
+      const player = new Audio(`${import.meta.env.BASE_URL}media/voice/${recording}.mp3`)
       audio.current = player
       player.onended = stop
       player.onerror = failed
@@ -54,7 +54,7 @@ export function useSpeech(text: string, language: 'zh' | 'en') {
       window.speechSynthesis.resume()
       window.speechSynthesis.speak(line)
     } else failed()
-  }, [language, text, stop])
+  }, [file, language, text, stop])
   const play = useCallback(() => {
     if (state !== 'paused' || current !== stop) return replay()
     if (audio.current) {
@@ -83,6 +83,6 @@ export function useSpeech(text: string, language: 'zh' | 'en') {
       document.removeEventListener('visibilitychange', hide)
       stop()
     }
-  }, [language, text, stop])
+  }, [file, language, text, stop])
   return { state, play, pause, replay, stop, audio }
 }

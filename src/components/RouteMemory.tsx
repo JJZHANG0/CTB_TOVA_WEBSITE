@@ -260,7 +260,9 @@ export default function RouteMemory() {
           en: `${PINS[activePin].name.en} · ${PINS[activePin].side.en}`,
         }
   const step = activePin < 0 ? (zh ? '起点' : 'Start') : `${String(activePin + 1).padStart(2, '0')} / ${STEP_COPY}`
-  const voice = useSpeech(spoken, language)
+  const promptKey = activePin < 0 ? 'start' : PINS[activePin].id
+  const voiceFile = language === 'zh' ? `memory-${promptKey}` : `memory-${promptKey}-en`
+  const voice = useSpeech(spoken, language, voiceFile)
   const voicePlaying = voice.state === 'playing'
 
   const playLabel = reducedMotion
@@ -861,8 +863,8 @@ export default function RouteMemory() {
                           ? '语音不可用，请阅读上方文字'
                           : 'Speech unavailable. Read the text above.'
                         : zh
-                          ? '浏览器合成的示例语音'
-                          : 'Browser-synthesized sample'}
+                          ? '火山引擎豆包语音合成示例'
+                          : 'Sample speech synthesized with Doubao TTS (Volcengine)'}
                 </small>
               </div>
             </div>
