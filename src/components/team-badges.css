@@ -36,11 +36,33 @@
   box-shadow: 0 1px 0 #00000038;
 }
 
+@property --team-flip-pinch {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --team-flip-turn {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
 .team-badge {
+  --team-flip-pinch: 0;
+  --team-flip-turn: 0deg;
   position: relative;
   flex: 0 0 auto;
   width: var(--team-card-w);
   scroll-snap-align: center;
+  transition:
+    --team-flip-pinch 0.72s cubic-bezier(0.42, 0, 0.2, 1),
+    --team-flip-turn 0.72s cubic-bezier(0.42, 0, 0.2, 1);
+}
+
+.team-badge.is-flipped {
+  --team-flip-pinch: 1;
+  --team-flip-turn: -180deg;
 }
 
 .team-badge-stage {
@@ -87,8 +109,9 @@
   position: relative;
   width: 29px;
   height: calc(clamp(104px, 10vw, 142px) + var(--team-stretch, 0px));
-  --pinch-half: calc((1 - var(--team-pinch, 0)) * 50%);
-  transform: scaleX(calc(1 - var(--team-stretch-norm, 0) * 0.09));
+  --team-pinch-total: clamp(0, calc(var(--team-pinch, 0) + var(--team-flip-pinch, 0)), 1);
+  --pinch-half: calc((1 - var(--team-pinch-total)) * 50%);
+  transform: rotateY(var(--team-flip-turn, 0deg)) scaleX(calc(1 - var(--team-stretch-norm, 0) * 0.09));
   transform-style: preserve-3d;
   will-change: height, transform;
 }
@@ -129,7 +152,7 @@
   background: linear-gradient(
     180deg,
     transparent calc(50% - 16%),
-    rgba(20, 36, 20, calc(var(--team-pinch, 0) * 0.24)) 50%,
+    rgba(20, 36, 20, calc(var(--team-pinch-total, 0) * 0.24)) 50%,
     transparent calc(50% + 16%)
   );
   pointer-events: none;
