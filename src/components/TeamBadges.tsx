@@ -71,6 +71,7 @@ const team: Member[] = [
 ]
 
 const MAX_ANGLE = 1.02
+const STRAP_TEXT = ['T', 'O', 'V', 'A']
 const MAX_STRETCH = 64
 const MIN_STRETCH = -14
 const PULL_TRIGGER = 42
@@ -99,6 +100,9 @@ type SwingState = {
   moved: boolean
   suppressClick: boolean
   pulled: boolean
+  flip: number
+  flipVelocity: number
+  flipTarget: number
 }
 
 function Badge({
@@ -118,6 +122,8 @@ function Badge({
   const zh = language === 'zh'
   const swing = useRef<HTMLDivElement>(null)
   const drop = useRef<HTMLDivElement>(null)
+  const root = useRef<HTMLDivElement>(null)
+  const startSwingRef = useRef<() => void>(() => {})
   const state = useRef<SwingState>({
     angle: 0,
     velocity: 0,
@@ -141,6 +147,9 @@ function Badge({
     moved: false,
     suppressClick: false,
     pulled: false,
+    flip: 0,
+    flipVelocity: 0,
+    flipTarget: 0,
   })
   const base = `${import.meta.env.BASE_URL}media/team/${member.id}`
 
@@ -157,6 +166,10 @@ function Badge({
       swing.current.style.setProperty('--team-pinch', `${twist / 18}`)
     }
     if (drop.current) drop.current.style.transform = `rotate(${-current.tilt}rad)`
+    if (root.current) {
+      root.current.style.setProperty('--team-flip-turn', `${-current.flip * 180}deg`)
+      root.current.style.setProperty('--team-flip-pinch', `${clamp(current.flip, 0, 1)}`)
+    }
   }
 
   const tick = (now: number) => {
@@ -178,7 +191,15 @@ function Badge({
       if (Math.sign(current.velocity) === Math.sign(current.angle)) current.velocity *= -0.3
     }
 
-    const tensionStretch = Math.min(22, current.velocity * current.velocity * 3.2)
+    const flipAcceleration =
+      (current.flipTarget - current.flip) * 170 - current.flipVelocity * 15
+    current.flipVelocity += flipAcceleration * dt
+    current.flip += current.flipVelocity * dt
+
+    const tensionStretch = Math.min(
+      22,
+      current.velocity * current.velocity * 3.2 + Math.abs(current.flipVelocity) * 0.32,
+    )
     const stretchAcceleration =
       -32 * (current.stretch - tensionStretch) - 3.6 * current.stretchVelocity
     current.stretchVelocity += stretchAcceleration * dt
@@ -193,7 +214,11 @@ function Badge({
     }
 
     // The card lags behind the lanyard on its clip, so it never feels welded on.
-    const targetTilt = clamp(-current.velocity * 0.085, -0.26, 0.26)
+    const targetTilt = clamp(
+      -current.velocity * 0.085 - current.flipVelocity * 0.028,
+      -0.26,
+      0.26,
+    )
     const tiltAcceleration = -38 * (current.tilt - targetTilt) - 5.2 * current.tiltVelocity
     current.tiltVelocity += tiltAcceleration * dt
     current.tilt += current.tiltVelocity * dt
@@ -211,6 +236,8 @@ function Badge({
       Math.abs(current.stretchVelocity) < 0.8 &&
       Math.abs(current.tilt) < 0.004 &&
       Math.abs(current.tiltVelocity) < 0.04 &&
+      Math.abs(current.flipTarget - current.flip) < 0.0008 &&
+      Math.abs(current.flipVelocity) < 0.006 &&
       current.velocity * current.velocity * 3.2 < 0.05
     if (settled) {
       current.angle = 0
@@ -219,6 +246,8 @@ function Badge({
       current.stretchVelocity = 0
       current.tilt = 0
       current.tiltVelocity = 0
+      current.flip = current.flipTarget
+      current.flipVelocity = 0
       current.frame = 0
       applyPose()
       return
@@ -235,6 +264,8 @@ function Badge({
       current.stretchVelocity = 0
       current.tilt = 0
       current.tiltVelocity = 0
+      current.flip = current.flipTarget
+      current.flipVelocity = 0
       applyPose()
       return
     }
@@ -243,6 +274,10 @@ function Badge({
       current.frame = requestAnimationFrame(tick)
     }
   }
+
+  useEffect(() => {
+    startSwingRef.current = startSwing
+  })
 
   useEffect(() => {
     if (!reducedMotion) return
@@ -256,15 +291,26 @@ function Badge({
     current.stretchVelocity = 0
     current.tilt = 0
     current.tiltVelocity = 0
+    current.flip = current.flipTarget
+    current.flipVelocity = 0
     applyPose()
   }, [reducedMotion])
 
-  useEffect(
-    () => () => {
-      cancelAnimationFrame(state.current.frame)
-    },
-    [],
-  )
+  useEffect(() => {
+    const current = state.current
+    const clearStuckDrag = () => {
+      if (!current.dragging) return
+      current.dragging = false
+      current.pointerId = -1
+      current.moved = false
+      startSwingRef.current()
+    }
+    window.addEventListener('blur', clearStuckDrag)
+    return () => {
+      window.removeEventListener('blur', clearStuckDrag)
+      cancelAnimationFrame(current.frame)
+    }
+  }, [])
 
   const down = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (reducedMotion) return
@@ -324,7 +370,14 @@ function Badge({
     )
     if (!current.pulled && nextStretch >= PULL_TRIGGER) {
       current.pulled = true
+      const pointerId = current.pointerId
+      current.dragging = false
+      current.pointerId = -1
+      if (event.currentTarget.hasPointerCapture(pointerId)) {
+        event.currentTarget.releasePointerCapture(pointerId)
+      }
       onPullOut()
+      startSwing()
     }
 
     const now = performance.now()
@@ -363,6 +416,20 @@ function Badge({
     startSwing()
   }
 
+  const cancelDrag = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const current = state.current
+    if (!current.dragging || current.pointerId !== event.pointerId) return
+    const pointerId = current.pointerId
+    current.dragging = false
+    current.pointerId = -1
+    current.moved = false
+    current.suppressClick = false
+    if (event.currentTarget.hasPointerCapture(pointerId)) {
+      event.currentTarget.releasePointerCapture(pointerId)
+    }
+    startSwing()
+  }
+
   const click = () => {
     const current = state.current
     if (current.suppressClick) {
@@ -370,21 +437,38 @@ function Badge({
       return
     }
     onFlip()
-    if (reducedMotion) return
-
-    // Flipping is a clean turn with the card: stop any drag/swing motion and
-    // restart from a straight lanyard instead of kicking off a new pendulum.
-    cancelAnimationFrame(current.frame)
-    current.frame = 0
+    const target = flipped ? 0 : 1
+    current.flipTarget = target
     current.dragging = false
     current.pointerId = -1
-    current.angle = 0
-    current.velocity = 0
-    current.stretch = 0
-    current.stretchVelocity = 0
-    current.tilt = 0
-    current.tiltVelocity = 0
+
+    if (reducedMotion) {
+      current.angle = 0
+      current.velocity = 0
+      current.stretch = 0
+      current.stretchVelocity = 0
+      current.tilt = 0
+      current.tiltVelocity = 0
+      current.flip = target
+      current.flipVelocity = 0
+      applyPose()
+      return
+    }
+
+    // Flipping carries momentum into a spring settle, and the clip reacts with
+    // a small damped sway so the card never snaps dead on its hinge.
+    const direction = target - current.flip
+    current.flipVelocity = clamp(
+      current.flipVelocity * 0.5 + direction * 2.6,
+      -3.8,
+      3.8,
+    )
+    current.velocity = clamp(current.velocity * 0.35 + direction * 0.3, -1.3, 1.3)
+    current.angle = clamp(current.angle * 0.4, -0.2, 0.2)
+    current.stretchVelocity *= 0.4
+    current.tiltVelocity *= 0.4
     applyPose()
+    startSwing()
   }
 
   const name = zh ? member.nameZh : member.nameEn
@@ -395,16 +479,24 @@ function Badge({
     : `${name}, ${role}. ${contribution}. ${flipped ? 'Back shown. Activate to return to the front' : 'Activate to flip the badge'}`
 
   return (
-    <div className={'team-badge' + (flipped ? ' is-flipped' : '')}>
+    <div ref={root} className={'team-badge' + (flipped ? ' is-flipped' : '')}>
       <div className="team-badge-stage">
         <div className="team-badge-swing" ref={swing}>
           <div className="team-badge-rig">
             <div className="team-badge-ribbon" aria-hidden="true">
               <span className="team-badge-strap">
-                <span>TOVA</span>
+                <span className="team-badge-type">
+                  {STRAP_TEXT.map((letter, index) => (
+                    <i key={index}>{letter}</i>
+                  ))}
+                </span>
               </span>
               <span className="team-badge-strap team-badge-strap-back">
-                <span>TOVA</span>
+                <span className="team-badge-type">
+                  {STRAP_TEXT.map((letter, index) => (
+                    <i key={index}>{letter}</i>
+                  ))}
+                </span>
               </span>
             </div>
             <div className="team-badge-clip" aria-hidden="true" />
@@ -419,7 +511,8 @@ function Badge({
               onPointerDown={down}
               onPointerMove={move}
               onPointerUp={release}
-              onPointerCancel={release}
+              onPointerCancel={cancelDrag}
+              onLostPointerCapture={cancelDrag}
               draggable={false}
             >
               <span className="team-badge-card-inner" aria-hidden="true">

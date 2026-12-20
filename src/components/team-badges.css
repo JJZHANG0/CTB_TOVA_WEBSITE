@@ -55,14 +55,6 @@
   flex: 0 0 auto;
   width: var(--team-card-w);
   scroll-snap-align: center;
-  transition:
-    --team-flip-pinch 0.72s cubic-bezier(0.42, 0, 0.2, 1),
-    --team-flip-turn 0.72s cubic-bezier(0.42, 0, 0.2, 1);
-}
-
-.team-badge.is-flipped {
-  --team-flip-pinch: 1;
-  --team-flip-turn: -180deg;
 }
 
 .team-badge-stage {
@@ -71,6 +63,31 @@
   height: calc(clamp(104px, 10vw, 142px) + 12px + var(--team-card-w) * 1.4);
   perspective: 1400px;
   perspective-origin: 50% 0;
+}
+.team-badge-stage::after {
+  content: '';
+  position: absolute;
+  top: calc(clamp(104px, 10vw, 142px) + 12px);
+  left: 0;
+  right: 0;
+  height: calc(var(--team-card-w) * 1.4);
+  z-index: -1;
+  border-radius: 13px;
+  background: radial-gradient(
+    ellipse at 46% 44%,
+    #000000b8 0%,
+    #00000075 48%,
+    #00000024 76%,
+    transparent 92%
+  );
+  filter: blur(10px);
+  opacity: calc(0.78 - var(--team-flip-pinch) * 0.12);
+  transform: translate(7px, 10px)
+    scale(
+      calc(1 - var(--team-flip-pinch) * 0.04),
+      calc(1 - var(--team-flip-pinch) * 0.015)
+    );
+  pointer-events: none;
 }
 
 .team-badge-swing {
@@ -96,13 +113,9 @@
   align-items: center;
   width: 100%;
   transform-origin: 50% 0;
+  transform: rotateY(var(--team-flip-turn, 0deg));
   transform-style: preserve-3d;
-  transition: transform 0.72s cubic-bezier(0.42, 0, 0.2, 1);
   will-change: transform;
-}
-
-.team-badge.is-flipped .team-badge-rig {
-  transform: rotateY(180deg);
 }
 
 .team-badge-ribbon {
@@ -110,71 +123,215 @@
   width: 29px;
   height: calc(clamp(104px, 10vw, 142px) + var(--team-stretch, 0px));
   --team-pinch-total: clamp(0, calc(var(--team-pinch, 0) + var(--team-flip-pinch, 0)), 1);
-  --pinch-half: calc((1 - var(--team-pinch-total)) * 50%);
+  --strap-polygon: polygon(
+    0 0,
+    100% 0,
+    calc(100% - 50% * var(--team-pinch-total) * 0.0123) 5%,
+    calc(100% - 50% * var(--team-pinch-total) * 0.0489) 10%,
+    calc(100% - 50% * var(--team-pinch-total) * 0.109) 15%,
+    calc(100% - 50% * var(--team-pinch-total) * 0.191) 20%,
+    calc(100% - 50% * var(--team-pinch-total) * 0.2929) 25%,
+    calc(100% - 50% * var(--team-pinch-total) * 0.4122) 30%,
+    calc(100% - 50% * var(--team-pinch-total) * 0.546) 35%,
+    calc(100% - 50% * var(--team-pinch-total) * 0.691) 40%,
+    calc(100% - 50% * var(--team-pinch-total) * 0.8436) 45%,
+    calc(100% - 50% * var(--team-pinch-total)) 50%,
+    calc(100% - 50% * var(--team-pinch-total) * 0.8436) 55%,
+    calc(100% - 50% * var(--team-pinch-total) * 0.691) 60%,
+    calc(100% - 50% * var(--team-pinch-total) * 0.546) 65%,
+    calc(100% - 50% * var(--team-pinch-total) * 0.4122) 70%,
+    calc(100% - 50% * var(--team-pinch-total) * 0.2929) 75%,
+    calc(100% - 50% * var(--team-pinch-total) * 0.191) 80%,
+    calc(100% - 50% * var(--team-pinch-total) * 0.109) 85%,
+    calc(100% - 50% * var(--team-pinch-total) * 0.0489) 90%,
+    calc(100% - 50% * var(--team-pinch-total) * 0.0123) 95%,
+    100% 100%,
+    0 100%,
+    calc(50% * var(--team-pinch-total) * 0.0123) 95%,
+    calc(50% * var(--team-pinch-total) * 0.0489) 90%,
+    calc(50% * var(--team-pinch-total) * 0.109) 85%,
+    calc(50% * var(--team-pinch-total) * 0.191) 80%,
+    calc(50% * var(--team-pinch-total) * 0.2929) 75%,
+    calc(50% * var(--team-pinch-total) * 0.4122) 70%,
+    calc(50% * var(--team-pinch-total) * 0.546) 65%,
+    calc(50% * var(--team-pinch-total) * 0.691) 60%,
+    calc(50% * var(--team-pinch-total) * 0.8436) 55%,
+    calc(50% * var(--team-pinch-total)) 50%,
+    calc(50% * var(--team-pinch-total) * 0.8436) 45%,
+    calc(50% * var(--team-pinch-total) * 0.691) 40%,
+    calc(50% * var(--team-pinch-total) * 0.546) 35%,
+    calc(50% * var(--team-pinch-total) * 0.4122) 30%,
+    calc(50% * var(--team-pinch-total) * 0.2929) 25%,
+    calc(50% * var(--team-pinch-total) * 0.191) 20%,
+    calc(50% * var(--team-pinch-total) * 0.109) 15%,
+    calc(50% * var(--team-pinch-total) * 0.0489) 10%,
+    calc(50% * var(--team-pinch-total) * 0.0123) 5%
+  );
   transform: rotateY(var(--team-flip-turn, 0deg)) scaleX(calc(1 - var(--team-stretch-norm, 0) * 0.09));
   transform-style: preserve-3d;
   will-change: height, transform;
+}
+.team-badge-ribbon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #010403f0;
+  clip-path: var(--strap-polygon);
+  filter: blur(9px);
+  opacity: 0.58;
+  transform: translate(4px, 5px) scaleX(1.08);
+  pointer-events: none;
+}
+.team-badge-ribbon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 25px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #010403e6, #040b0680 42%, transparent 78%);
+  opacity: calc(var(--team-pinch-total) * 0.96);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .team-badge-strap {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   overflow: hidden;
-  background: linear-gradient(90deg, #738d6d, #acc1a0 34%, #94ab8b 62%, #6d8768);
+  background:
+    linear-gradient(
+      180deg,
+      #ffffff2b 0,
+      transparent 9%,
+      transparent 91%,
+      #00000030 100%
+    ),
+    linear-gradient(
+      90deg,
+      #33452f 0%,
+      #506647 6%,
+      #758e69 17%,
+      #9cb58a 34%,
+      #b2c7a0 45%,
+      #8ea67c 60%,
+      #6d8562 78%,
+      #506545 91%,
+      #33442f 100%
+    );
   box-shadow:
-    inset 0 0 0 1px #ffffff1f,
+    inset 0 0 0 1px #ffffff24,
     0 4px 10px #0000003d;
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    calc(50% + var(--pinch-half)) 50%,
-    100% 100%,
-    0 100%,
-    calc(50% - var(--pinch-half)) 50%
-  );
+  clip-path: var(--strap-polygon);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
-
 .team-badge-strap-back {
-  background: linear-gradient(90deg, #607b5b, #91ab83 36%, #819a75 64%, #5b7357);
+  background:
+    linear-gradient(180deg, #ffffff22 0, transparent 9%, transparent 91%, #00000030 100%),
+    linear-gradient(
+      90deg,
+      #2d3e29 0%,
+      #485d40 6%,
+      #6a8360 17%,
+      #8ea77e 34%,
+      #a2b991 45%,
+      #819a70 60%,
+      #627a58 78%,
+      #485c3f 91%,
+      #2e3e2a 100%
+    );
   transform: rotateY(180deg);
 }
-
 .team-badge-strap::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(
-    180deg,
-    transparent calc(50% - 16%),
-    rgba(20, 36, 20, calc(var(--team-pinch-total, 0) * 0.24)) 50%,
-    transparent calc(50% + 16%)
-  );
+  background:
+    radial-gradient(
+      ellipse 70% 15% at 50% 50%,
+      rgba(1, 5, 2, calc(var(--team-pinch-total) * 0.74)) 0%,
+      rgba(8, 19, 10, calc(var(--team-pinch-total) * 0.32)) 46%,
+      transparent 76%
+    ),
+    linear-gradient(
+      180deg,
+      transparent 49%,
+      rgba(3, 9, 5, calc(var(--team-pinch-total) * 0.24)) 56%,
+      rgba(3, 9, 5, calc(var(--team-pinch-total) * 0.09)) 100%
+    ),
+    linear-gradient(90deg, #030a054a 0%, transparent 15%, transparent 83%, #030a054f 100%),
+    linear-gradient(90deg, transparent 26%, #ffffff2e 41%, #ffffff12 55%, transparent 70%);
   pointer-events: none;
 }
-
 .team-badge-strap::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(180deg, transparent 0 19px, #0000000f 19px 20px);
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 2px,
+      #00000017 2px 3px,
+      #ffffff0e 3px 4px
+    ),
+    repeating-linear-gradient(90deg, transparent 0 1px, #ffffff0b 1px 2px);
   pointer-events: none;
 }
-
-.team-badge-strap span {
-  writing-mode: vertical-rl;
-  text-orientation: upright;
-  color: #ffffffcc;
-  font-size: calc(9px * var(--font-scale, 1));
-  font-weight: 650;
-  letter-spacing: 0.3em;
+.team-badge-type {
+  position: absolute;
+  inset: 0;
+}
+.team-badge-type i {
+  --flip-shrink: 0;
+  --flip-fade: 0;
+  --flip-p: clamp(0, var(--team-flip-pinch, 0), 1);
+  position: absolute;
+  left: 50%;
+  display: block;
+  color: #f5f0e8;
+  font-size: min(calc(12px * var(--font-scale, 1)), 13px);
+  font-style: normal;
+  font-weight: 700;
   line-height: 1;
-  text-shadow: 0 1px 1px #00000033;
+  /* Realistic embroidered/text printed effect: layered shadows for depth */
+  text-shadow:
+    0 1px 0 #00000099,
+    0 2px 2px #00000088,
+    0 3px 3px #00000077,
+    0 0 1px #ffffff15,
+    0 0 2px #ffffff10,
+    0 1px 3px #00000066;
+  /* Slight color overlay for printed look */
+  /* letter-spacing: -0.02em; */
+  opacity: calc(1 - var(--flip-fade) * var(--flip-p));
+  transform: translate(-50%, -50%)
+    scaleX(calc(1 - var(--flip-shrink) * var(--flip-p)));
+  transform-origin: 50% 50%;
+}
+.team-badge-type i:nth-child(1) {
+  --flip-shrink: 0.38;
+  --flip-fade: 0.02;
+  top: 29%;
+}
+.team-badge-type i:nth-child(2) {
+  --flip-shrink: 0.62;
+  --flip-fade: 0.05;
+  top: 42%;
+}
+.team-badge-type i:nth-child(3) {
+  --flip-shrink: 0.63;
+  --flip-fade: 0.07;
+  top: 58%;
+}
+.team-badge-type i:nth-child(4) {
+  --flip-shrink: 0.38;
+  --flip-fade: 0.05;
+  top: 71%;
 }
 
 .team-badge-clip {
@@ -324,6 +481,10 @@
   text-shadow: 0 2px 10px #000000a6;
 }
 
+.team-badge-front {
+  opacity: clamp(0, calc((0.501 - var(--team-flip-pinch, 0)) * 200), 1);
+}
+
 .team-badge-back {
   align-items: center;
   justify-content: center;
@@ -335,6 +496,7 @@
     radial-gradient(120% 80% at 50% 0%, #82f7df29, transparent 56%),
     linear-gradient(160deg, #123e51, #0b233b 54%, #07172d);
   transform: rotateY(180deg);
+  opacity: clamp(0, calc((var(--team-flip-pinch, 0) - 0.499) * 200), 1);
 }
 
 .team-badge-back::before {
