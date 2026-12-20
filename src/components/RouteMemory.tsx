@@ -18,6 +18,7 @@ import {
 import { useSettings } from '../context/SettingsContext'
 import type { Localized } from '../data/content'
 import { useSpeech } from '../hooks/useSpeech'
+import RouteMemoryGuide from './RouteMemoryGuide'
 import './route-memory.css'
 
 type Point = { x: number; y: number }
@@ -347,8 +348,8 @@ export default function RouteMemory() {
             </h2>
             <p>
               {zh
-                ? '这个功能来自一位视障使用者的亲身出行经历：看不见屏幕上的地图，却想知道走过的路边有什么。TOVA 在行走时用摄像头观察，记住你走过的路线，把沿途的标牌、店招标在路线上；走路时，它会按照这份记忆，在经过相应位置时告诉你这里有什么。'
-                : 'This feature comes from a visually impaired user’s own experience of getting around: the map on screen is out of sight, but what lies along the route can still be useful to hear. While you walk, TOVA uses the camera to observe and remember the route you take, marking signs and shopfronts along it. It then uses that memory to tell you what is here as you pass each place.'}
+                ? '这个功能来自一位视障使用者的亲身出行经历：看不见屏幕上的地图，却想知道走过的路边有什么。TOVA 在行走时用摄像头观察，记住你走过的路线，并把沿途的标牌、店招标在二维相对地图上：蓝线记录走过的路线，虚线只表示仅知的方向；附近看身边的几米，全程看整段路。走到相应位置时，它会按这份记忆告诉你这里有什么。'
+                : 'This feature comes from a visually impaired user’s own experience of getting around: the map on screen is out of sight, but what lies along the route can still be useful to hear. While you walk, TOVA uses the camera to observe and remember the route you take, drawing a 2D relative map: a blue line records the route walked, dashed lines show direction only, Nearby shows a few metres around you and Full route shows the whole walk. It then uses that memory to tell you what is here as you reach each place.'}
             </p>
           </div>
 
@@ -882,6 +883,7 @@ export default function RouteMemory() {
             </article>
           ))}
         </div>
+        <RouteMemoryGuide zh={zh} />
         <p className="fc-mem-note">
           {zh
             ? '空间记忆是辅助提示：演示中的路线、位置与标记为示意，实际位置为估算，空白处不代表可以通行。它只复述实际观察并记录过的标牌与店招，不能替代盲杖、导盲犬或独立导航。'
