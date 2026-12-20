@@ -27,7 +27,7 @@ type Point = { x: number; y: number }
 type Sample = Point & { length: number }
 type MemoryPin = {
   id: string
-  node: number
+  at: number
   x: number
   y: number
   icon: LucideIcon
@@ -46,12 +46,12 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 // A schematic neighbourhood walk on a 2D relative map: east gate, shop, pharmacy, café, Building 3.
 const ROUTE_POINTS: Point[] = [
   { x: 165, y: 384 },
-  { x: 205, y: 384 },
-  { x: 250, y: 315 },
-  { x: 220, y: 282 },
-  { x: 220, y: 254 },
-  { x: 315, y: 254 },
-  { x: 342, y: 224 },
+  { x: 185, y: 384 },
+  { x: 185, y: 320 },
+  { x: 250, y: 320 },
+  { x: 240, y: 285 },
+  { x: 240, y: 208 },
+  { x: 315, y: 208 },
   { x: 350, y: 198 },
 ]
 
@@ -80,16 +80,21 @@ function buildRoute(points: Point[]) {
 
 const route = buildRoute(ROUTE_POINTS)
 
-const WALLS = [
-  'M 74 64 H 252 V 112 H 185 V 148',
-  'M 405 56 H 555 V 102 H 505 V 132',
-  'M 86 154 H 168 V 204 H 112',
-  'M 188 182 H 252 V 145',
-  'M 508 170 H 580 V 240 H 528 V 210',
-  'M 528 270 H 592 V 360 H 520 V 334 H 560',
-  'M 215 350 H 365 V 300 H 322',
-  'M 70 270 H 158 V 238 H 102',
-  'M 400 300 H 460 V 350 H 420',
+const WALLS: { d: string; at: number }[] = [
+  { d: 'M 74 64 H 252 V 112 H 185 V 148', at: 0.72 },
+  { d: 'M 405 56 H 555 V 102 H 505 V 132', at: 0.9 },
+  { d: 'M 86 154 H 168 V 204 H 112', at: 0.72 },
+  { d: 'M 188 182 H 252 V 145', at: 0.68 },
+  { d: 'M 508 170 H 580 V 240 H 528 V 210', at: 0.94 },
+  { d: 'M 528 270 H 592 V 360 H 520 V 334 H 560', at: 0.93 },
+  { d: 'M 215 350 H 365 V 300 H 322', at: 0.34 },
+  { d: 'M 70 270 H 158 V 238 H 102', at: 0.24 },
+  { d: 'M 400 300 H 460 V 350 H 420', at: 0.9 },
+]
+
+const PILLARS = [
+  { x: 266, y: 228, width: 17, height: 20, at: 0.77 },
+  { x: 292, y: 236, width: 17, height: 21, at: 0.84 },
 ]
 
 const MINOR_MARKERS: {
@@ -110,9 +115,9 @@ const MINOR_MARKERS: {
 const PINS: MemoryPin[] = [
   {
     id: 'store',
-    node: 2,
+    at: 0.38,
     x: 288,
-    y: 326,
+    y: 308,
     icon: Store,
     name: { zh: '便利店店招', en: 'Store sign' },
     side: { zh: '右手边', en: 'On your right' },
@@ -123,7 +128,7 @@ const PINS: MemoryPin[] = [
   },
   {
     id: 'pharmacy',
-    node: 4,
+    at: 0.68,
     x: 210,
     y: 205,
     icon: Pill,
@@ -136,7 +141,7 @@ const PINS: MemoryPin[] = [
   },
   {
     id: 'cafe',
-    node: 5,
+    at: 0.82,
     x: 278,
     y: 148,
     icon: Coffee,
@@ -149,7 +154,7 @@ const PINS: MemoryPin[] = [
   },
   {
     id: 'building',
-    node: 6,
+    at: 0.93,
     x: 452,
     y: 108,
     icon: Building2,
@@ -162,7 +167,7 @@ const PINS: MemoryPin[] = [
   },
 ]
 
-const PIN_TIMES = PINS.map((pin) => route.nodeLengths[pin.node] / route.total)
+const PIN_TIMES = PINS.map((pin) => pin.at)
 const STEP_COPY = '04'
 
 const START_PROMPT: Localized = {
@@ -516,50 +521,44 @@ export default function RouteMemory() {
                     opacity="0.65"
                   />
 
-                  <g
-                    fill="none"
-                    strokeLinecap="square"
-                    strokeLinejoin="miter"
-                  >
-                    {WALLS.map((d) => (
+                  {WALLS.map((wall) => (
+                    <g
+                      key={wall.d}
+                      className="fc-mem-wall"
+                      data-visible={progress + 0.0001 >= wall.at}
+                      fill="none"
+                      strokeLinecap="square"
+                      strokeLinejoin="miter"
+                    >
                       <path
-                        key={`wall-border-${d}`}
-                        d={d}
+                        d={wall.d}
                         stroke="#9cafc2"
                         strokeWidth="18"
                       />
-                    ))}
-                    {WALLS.map((d) => (
                       <path
-                        key={`wall-fill-${d}`}
-                        d={d}
+                        d={wall.d}
                         stroke="#dce6ef"
                         strokeWidth="14"
                       />
-                    ))}
-                  </g>
+                    </g>
+                  ))}
 
-                  <g
-                    fill="#edf2f7"
-                    stroke="#8ea2b5"
-                    strokeWidth="1.4"
-                    strokeDasharray="3 2.4"
-                  >
+                  {PILLARS.map((pillar) => (
                     <rect
-                      x="266"
-                      y="228"
-                      width="17"
-                      height="20"
+                      key={`${pillar.x}-${pillar.y}`}
+                      className="fc-mem-pillar"
+                      data-visible={progress + 0.0001 >= pillar.at}
+                      x={pillar.x}
+                      y={pillar.y}
+                      width={pillar.width}
+                      height={pillar.height}
                       rx="3"
+                      fill="#edf2f7"
+                      stroke="#8ea2b5"
+                      strokeWidth="1.4"
+                      strokeDasharray="3 2.4"
                     />
-                    <rect
-                      x="292"
-                      y="236"
-                      width="17"
-                      height="21"
-                      rx="3"
-                    />
-                  </g>
+                  ))}
 
                   <path
                     d={route.path}

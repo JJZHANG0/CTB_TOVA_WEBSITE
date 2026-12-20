@@ -124,8 +124,9 @@
   z-index: 3;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: clamp(22px, 6%, 40px);
+  height: auto;
+  aspect-ratio: 1;
   border: 3px solid #fff;
   border-radius: 50%;
   background: #2468df;
@@ -138,7 +139,7 @@
 }
 .fc-mem-walker::before {
   position: absolute;
-  inset: -11px;
+  inset: -28%;
   z-index: -1;
   border-radius: 50%;
   background: rgba(36, 104, 223, 0.12);
@@ -146,7 +147,25 @@
 }
 .fc-mem-walker svg {
   display: block;
+  width: 52%;
+  height: auto;
   filter: drop-shadow(0 1px 1px rgba(7, 27, 58, 0.16));
+}
+.fc-mem-viewport[data-view='all'] .fc-mem-walker {
+  width: clamp(15px, 3.7%, 25px);
+  border-width: 2px;
+}
+.fc-mem-wall,
+.fc-mem-pillar {
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+.fc-mem-wall[data-visible='true'],
+.fc-mem-pillar[data-visible='true'] {
+  opacity: 1;
+}
+.fc-mem-pillar {
+  transition-duration: 0.35s;
 }
 .fc-mem-minor {
   position: absolute;
@@ -649,15 +668,7 @@
     height: 13px;
   }
   .fc-mem-walker {
-    width: 34px;
-    height: 34px;
-  }
-  .fc-mem-walker::before {
-    inset: -8px;
-  }
-  .fc-mem-walker svg {
-    width: 17px;
-    height: 17px;
+    border-width: 2px;
   }
   .fc-mem-minor--paw,
   .fc-mem-minor--bike {
