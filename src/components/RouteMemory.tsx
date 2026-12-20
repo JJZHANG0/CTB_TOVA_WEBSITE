@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   AudioLines,
+  Bike,
   Building2,
   Camera,
   Coffee,
   MapPin,
   Pause,
+  PawPrint,
   Pill,
   Play,
   RotateCcw,
@@ -35,62 +37,82 @@ type MemoryPin = {
 }
 type ViewMode = 'near' | 'all'
 
-const MAP_WIDTH = 700
-const MAP_HEIGHT = 440
-const PLAY_MS = 18000
+const MAP_WIDTH = 600
+const MAP_HEIGHT = 450
+const PLAY_MS = 14000
+const LOOP_HOLD_MS = 1700
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
-// A schematic neighbourhood walk: east gate, corner shop, pharmacy, café, Building 3.
-const NODES: Point[] = [
-  { x: 88, y: 356 },
-  { x: 150, y: 322 },
-  { x: 182, y: 270 },
-  { x: 250, y: 250 },
-  { x: 292, y: 190 },
-  { x: 355, y: 170 },
-  { x: 405, y: 215 },
-  { x: 470, y: 205 },
-  { x: 530, y: 140 },
-  { x: 600, y: 108 },
+// A schematic neighbourhood walk on a 2D relative map: east gate, shop, pharmacy, café, Building 3.
+const ROUTE_POINTS: Point[] = [
+  { x: 165, y: 384 },
+  { x: 205, y: 384 },
+  { x: 250, y: 315 },
+  { x: 220, y: 282 },
+  { x: 220, y: 254 },
+  { x: 315, y: 254 },
+  { x: 342, y: 224 },
+  { x: 350, y: 198 },
 ]
 
 function buildRoute(points: Point[]) {
-  const at = (index: number) => points[Math.max(0, Math.min(points.length - 1, index))]
   const samples: Sample[] = [{ ...points[0], length: 0 }]
   const nodeLengths: number[] = [0]
   let path = `M ${points[0].x} ${points[0].y}`
   let length = 0
-  const steps = 24
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = at(i - 1)
-    const p1 = at(i)
-    const p2 = at(i + 1)
-    const p3 = at(i + 2)
-    const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 }
-    const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 }
-    path += ` C ${c1.x.toFixed(2)} ${c1.y.toFixed(2)}, ${c2.x.toFixed(2)} ${c2.y.toFixed(2)}, ${p2.x} ${p2.y}`
+  for (let i = 1; i < points.length; i++) {
+    const from = points[i - 1]
+    const to = points[i]
+    const dx = to.x - from.x
+    const dy = to.y - from.y
+    const segment = Math.hypot(dx, dy)
+    const steps = Math.max(4, Math.round(segment / 4))
     for (let step = 1; step <= steps; step++) {
       const t = step / steps
-      const u = 1 - t
-      const x = u ** 3 * p1.x + 3 * u ** 2 * t * c1.x + 3 * u * t ** 2 * c2.x + t ** 3 * p2.x
-      const y = u ** 3 * p1.y + 3 * u ** 2 * t * c1.y + 3 * u * t ** 2 * c2.y + t ** 3 * p2.y
-      const previous = samples[samples.length - 1]
-      length += Math.hypot(x - previous.x, y - previous.y)
-      samples.push({ x, y, length })
+      length += segment / steps
+      samples.push({ x: from.x + dx * t, y: from.y + dy * t, length })
     }
     nodeLengths.push(length)
+    path += ` L ${to.x} ${to.y}`
   }
   return { path, samples, nodeLengths, total: length }
 }
 
-const route = buildRoute(NODES)
+const route = buildRoute(ROUTE_POINTS)
+
+const WALLS = [
+  'M 74 64 H 252 V 112 H 185 V 148',
+  'M 405 56 H 555 V 102 H 505 V 132',
+  'M 86 154 H 168 V 204 H 112',
+  'M 188 182 H 252 V 145',
+  'M 508 170 H 580 V 240 H 528 V 210',
+  'M 528 270 H 592 V 360 H 520 V 334 H 560',
+  'M 215 350 H 365 V 300 H 322',
+  'M 70 270 H 158 V 238 H 102',
+  'M 400 300 H 460 V 350 H 420',
+]
+
+const MINOR_MARKERS: {
+  id: string
+  x: number
+  y: number
+  kind: 'dot' | 'paw' | 'bike'
+  Icon?: LucideIcon
+  at: number
+}[] = [
+  { id: 'walking-1', x: 390, y: 166, kind: 'dot', at: 0.62 },
+  { id: 'walking-2', x: 426, y: 159, kind: 'dot', at: 0.72 },
+  { id: 'walking-3', x: 431, y: 205, kind: 'dot', at: 0.84 },
+  { id: 'dog', x: 316, y: 156, kind: 'paw', Icon: PawPrint, at: 0.66 },
+  { id: 'bike', x: 472, y: 226, kind: 'bike', Icon: Bike, at: 0.9 },
+]
 
 const PINS: MemoryPin[] = [
   {
     id: 'store',
     node: 2,
-    x: 232,
-    y: 270,
+    x: 288,
+    y: 326,
     icon: Store,
     name: { zh: '便利店店招', en: 'Store sign' },
     side: { zh: '右手边', en: 'On your right' },
@@ -102,8 +124,8 @@ const PINS: MemoryPin[] = [
   {
     id: 'pharmacy',
     node: 4,
-    x: 258,
-    y: 166,
+    x: 210,
+    y: 205,
     icon: Pill,
     name: { zh: '药店灯箱', en: 'Pharmacy lightbox' },
     side: { zh: '左手边', en: 'On your left' },
@@ -114,9 +136,9 @@ const PINS: MemoryPin[] = [
   },
   {
     id: 'cafe',
-    node: 6,
-    x: 434,
-    y: 246,
+    node: 5,
+    x: 278,
+    y: 148,
     icon: Coffee,
     name: { zh: '咖啡店招牌', en: 'Café sign' },
     side: { zh: '右手边', en: 'On your right' },
@@ -127,9 +149,9 @@ const PINS: MemoryPin[] = [
   },
   {
     id: 'building',
-    node: 8,
-    x: 560,
-    y: 122,
+    node: 6,
+    x: 452,
+    y: 108,
     icon: Building2,
     name: { zh: '3 号楼门牌', en: 'Building 3 doorplate' },
     side: { zh: '正前方', en: 'Straight ahead' },
@@ -141,7 +163,6 @@ const PINS: MemoryPin[] = [
 ]
 
 const PIN_TIMES = PINS.map((pin) => route.nodeLengths[pin.node] / route.total)
-const INITIAL_PROGRESS = Math.min(1, PIN_TIMES[0] + 0.0001)
 const STEP_COPY = '04'
 
 const START_PROMPT: Localized = {
@@ -171,8 +192,8 @@ function pointOnRoute(progress: number) {
 
 function viewBoxFor(view: ViewMode, current: Point) {
   if (view === 'all') return { x: 0, y: 0, w: MAP_WIDTH, h: MAP_HEIGHT }
-  const w = 340
-  const h = (w * MAP_HEIGHT) / MAP_WIDTH
+  const w = 360
+  const h = 270
   return {
     x: clamp(current.x - w / 2, 0, MAP_WIDTH - w),
     y: clamp(current.y - h / 2, 0, MAP_HEIGHT - h),
@@ -214,34 +235,87 @@ const STEPS: { icon: LucideIcon; number: string; title: Localized; body: Localiz
 export default function RouteMemory() {
   const { language, reducedMotion } = useSettings()
   const zh = language === 'zh'
-  const [progress, setProgress] = useState(INITIAL_PROGRESS)
-  const [playing, setPlaying] = useState(false)
-  const [view, setView] = useState<ViewMode>('all')
-  const progressRef = useRef(INITIAL_PROGRESS)
+  const [progress, setProgress] = useState(reducedMotion ? 1 : 0)
+  const [autoLoop, setAutoLoop] = useState(!reducedMotion)
+  const [view, setView] = useState<ViewMode>(reducedMotion ? 'all' : 'near')
+  const [inView, setInView] = useState(() => typeof IntersectionObserver === 'undefined')
+  const mapRef = useRef<HTMLDivElement | null>(null)
+  const progressRef = useRef(reducedMotion ? 1 : 0)
+  const inViewRef = useRef(false)
+
+  useEffect(() => {
+    inViewRef.current = inView
+  }, [inView])
+
+  useEffect(() => {
+    if (reducedMotion) {
+      progressRef.current = 1
+      queueMicrotask(() => {
+        setProgress(1)
+        setAutoLoop(false)
+        setView('all')
+      })
+    } else {
+      progressRef.current = 0
+      queueMicrotask(() => {
+        setProgress(0)
+        setAutoLoop(true)
+      })
+    }
+  }, [reducedMotion])
+
+  useEffect(() => {
+    if (reducedMotion || typeof IntersectionObserver === 'undefined') return
+    const node = mapRef.current
+    if (!node) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          setInView(entry.isIntersecting)
+        })
+      },
+      { threshold: 0.25 },
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [reducedMotion])
+
+  const playing = !reducedMotion && inView && autoLoop
+
+  useEffect(() => {
+    if (!playing) return
+    let last = performance.now()
+    let hold = 0
+    const timer = window.setInterval(() => {
+      const now = performance.now()
+      if (document.hidden || !inViewRef.current) {
+        last = now
+        return
+      }
+      const delta = Math.min(now - last, 160)
+      last = now
+      if (hold > 0) {
+        hold -= delta
+        if (hold <= 0) {
+          progressRef.current = 0
+          setProgress(0)
+        }
+        return
+      }
+      const next = Math.min(1, progressRef.current + delta / PLAY_MS)
+      progressRef.current = next
+      setProgress(next)
+      if (next >= 1) hold = LOOP_HOLD_MS
+    }, 40)
+    return () => window.clearInterval(timer)
+  }, [playing])
 
   function seek(value: number) {
     const next = clamp(value, 0, 1)
     progressRef.current = next
     setProgress(next)
-    setPlaying(false)
+    setAutoLoop(false)
   }
-
-  useEffect(() => {
-    if (!playing || reducedMotion) return
-    const from = progressRef.current >= 1 ? 0 : progressRef.current
-    const started = performance.now()
-    const timer = window.setInterval(() => {
-      if (document.hidden) return
-      const next = Math.min(1, from + (performance.now() - started) / PLAY_MS)
-      progressRef.current = next
-      setProgress(next)
-      if (next >= 1) {
-        window.clearInterval(timer)
-        setPlaying(false)
-      }
-    }, 50)
-    return () => window.clearInterval(timer)
-  }, [playing, reducedMotion])
 
   let activePin = -1
   for (let i = 0; i < PIN_TIMES.length; i++) {
@@ -281,9 +355,13 @@ export default function RouteMemory() {
         ? zh
           ? '再走一遍'
           : 'Walk it again'
-        : zh
-          ? '沿路线走一遍'
-          : 'Walk the route'
+        : progress > 0.001
+          ? zh
+            ? '继续回放'
+            : 'Resume playback'
+          : zh
+            ? '沿路线走一遍'
+            : 'Walk the route'
 
   function togglePlayback() {
     if (reducedMotion) {
@@ -292,11 +370,14 @@ export default function RouteMemory() {
       return
     }
     if (playing) {
-      setPlaying(false)
+      setAutoLoop(false)
       return
     }
-    if (progressRef.current >= 0.999 || Math.abs(progressRef.current - PIN_TIMES[0]) < 0.001) seek(0)
-    setPlaying(true)
+    if (progressRef.current >= 0.999 || Math.abs(progressRef.current - PIN_TIMES[0]) < 0.001) {
+      progressRef.current = 0
+      setProgress(0)
+    }
+    setAutoLoop(true)
   }
 
   const sliderText =
@@ -316,7 +397,14 @@ export default function RouteMemory() {
   const visiblePins = PINS.map((pin, index) => {
     const left = ((pin.x - viewBox.x) / viewBox.w) * 100
     const top = ((pin.y - viewBox.y) / viewBox.h) * 100
-    return { pin, index, left, top, visible: left > -3 && left < 103 && top > -5 && top < 105 }
+    return {
+      pin,
+      index,
+      left,
+      top,
+      visible: left > -3 && left < 103 && top > -5 && top < 105,
+      revealed: progress + 0.0001 >= PIN_TIMES[index],
+    }
   }).filter((item) => item.visible)
 
   const walkerStyle = position(current.x, current.y)
@@ -385,12 +473,14 @@ export default function RouteMemory() {
               </div>
 
               <div
+                ref={mapRef}
                 className="fc-mem-viewport"
+                data-view={view}
                 role="group"
                 aria-label={
                   zh
-                    ? '路线记忆示意地图，包含四个可查看的标牌与地标标记'
-                    : 'Illustrative route-memory map with four selectable signs and landmarks'
+                    ? '二维相对地图示意：行人沿蓝线走过路线，沿途的标牌与地标会依次在附近出现'
+                    : 'Illustrative 2D relative map: a walker follows the blue route and nearby signs and landmarks appear along the way'
                 }
               >
                 <svg
@@ -402,224 +492,91 @@ export default function RouteMemory() {
                   <defs>
                     <pattern
                       id="mem-dots"
-                      width="22"
-                      height="22"
+                      width="20"
+                      height="20"
                       patternUnits="userSpaceOnUse"
                     >
                       <circle
-                        cx="1.5"
-                        cy="1.5"
-                        r="0.85"
-                        fill="#c3d5e1"
+                        cx="1"
+                        cy="1"
+                        r="0.8"
+                        fill="#dbe6ef"
                       />
                     </pattern>
                   </defs>
                   <rect
                     width={MAP_WIDTH}
                     height={MAP_HEIGHT}
-                    fill="#f1f6fa"
+                    fill="#f8fafc"
                   />
                   <rect
                     width={MAP_WIDTH}
                     height={MAP_HEIGHT}
                     fill="url(#mem-dots)"
-                    opacity="0.72"
+                    opacity="0.65"
                   />
 
-                  {/* Green spaces and tree canopies. */}
-                  <g fill="#d9ede4">
-                    <rect
-                      x="202"
-                      y="25"
-                      width="145"
-                      height="84"
-                      rx="16"
-                    />
-                    <rect
-                      x="186"
-                      y="320"
-                      width="154"
-                      height="96"
-                      rx="18"
-                    />
-                    <rect
-                      x="560"
-                      y="286"
-                      width="104"
-                      height="34"
-                      rx="12"
-                    />
-                  </g>
-                  <g fill="#b6dccb">
-                    {[
-                      [230, 48, 10],
-                      [260, 78, 8],
-                      [298, 45, 13],
-                      [320, 76, 7],
-                      [215, 345, 11],
-                      [268, 382, 9],
-                      [308, 341, 12],
-                      [250, 360, 7],
-                      [325, 388, 8],
-                      [590, 303, 6],
-                      [625, 303, 8],
-                      [644, 303, 5],
-                    ].map(([cx, cy, r]) => (
-                      <circle
-                        key={`${cx}-${cy}`}
-                        cx={cx}
-                        cy={cy}
-                        r={r}
+                  <g
+                    fill="none"
+                    strokeLinecap="square"
+                    strokeLinejoin="miter"
+                  >
+                    {WALLS.map((d) => (
+                      <path
+                        key={`wall-border-${d}`}
+                        d={d}
+                        stroke="#9cafc2"
+                        strokeWidth="18"
+                      />
+                    ))}
+                    {WALLS.map((d) => (
+                      <path
+                        key={`wall-fill-${d}`}
+                        d={d}
+                        stroke="#dce6ef"
+                        strokeWidth="14"
                       />
                     ))}
                   </g>
-                  <path
-                    d="M212 277 229 63M238 276 255 68M264 276 281 73M290 276 307 78M207 338C223 358 237 383 246 407M340 338C326 356 316 382 311 411"
-                    fill="none"
-                    stroke="#f0f8f4"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                  />
 
-                  {/* Building footprints. */}
                   <g
-                    fill="#e4edf4"
-                    stroke="#cddde8"
-                    strokeWidth="1.3"
+                    fill="#edf2f7"
+                    stroke="#8ea2b5"
+                    strokeWidth="1.4"
+                    strokeDasharray="3 2.4"
                   >
                     <rect
-                      x="26"
-                      y="44"
-                      width="148"
-                      height="122"
-                      rx="10"
+                      x="266"
+                      y="228"
+                      width="17"
+                      height="20"
+                      rx="3"
                     />
                     <rect
-                      x="388"
-                      y="32"
-                      width="114"
-                      height="72"
-                      rx="10"
+                      x="292"
+                      y="236"
+                      width="17"
+                      height="21"
+                      rx="3"
                     />
-                    <rect
-                      x="146"
-                      y="126"
-                      width="86"
-                      height="82"
-                      rx="9"
-                    />
-                    <rect
-                      x="570"
-                      y="164"
-                      width="104"
-                      height="86"
-                      rx="9"
-                    />
-                    <rect
-                      x="360"
-                      y="288"
-                      width="116"
-                      height="68"
-                      rx="9"
-                    />
-                    <rect
-                      x="514"
-                      y="270"
-                      width="158"
-                      height="132"
-                      rx="12"
-                    />
-                    <rect
-                      x="22"
-                      y="248"
-                      width="92"
-                      height="52"
-                      rx="8"
-                    />
-                  </g>
-                  <g
-                    fill="none"
-                    stroke="#d3e2ec"
-                    strokeWidth="1.2"
-                    strokeDasharray="3 4"
-                  >
-                    <rect
-                      x="39"
-                      y="57"
-                      width="122"
-                      height="96"
-                      rx="5"
-                    />
-                    <path d="M100 57v96M39 105h122" />
-                    <rect
-                      x="400"
-                      y="44"
-                      width="90"
-                      height="48"
-                      rx="4"
-                    />
-                    <rect
-                      x="158"
-                      y="138"
-                      width="62"
-                      height="58"
-                      rx="4"
-                    />
-                    <rect
-                      x="582"
-                      y="176"
-                      width="80"
-                      height="62"
-                      rx="4"
-                    />
-                    <rect
-                      x="372"
-                      y="300"
-                      width="92"
-                      height="44"
-                      rx="4"
-                    />
-                    <rect
-                      x="528"
-                      y="284"
-                      width="130"
-                      height="104"
-                      rx="5"
-                    />
-                    <path d="M593 284v104M528 336h130" />
                   </g>
 
-                  {/* The walkable street, then the remembered route. */}
                   <path
                     d={route.path}
                     fill="none"
-                    stroke="#dce8f0"
-                    strokeWidth="58"
+                    stroke="#ffffff"
+                    strokeWidth="9"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                  />
-                  <path
-                    d={route.path}
-                    fill="none"
-                    stroke="#fcfefe"
-                    strokeWidth="46"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d={route.path}
-                    fill="none"
-                    stroke="#9fbfd7"
-                    strokeWidth="6"
-                    strokeLinecap="round"
                     pathLength={1}
-                    strokeDasharray="0.012 0.017"
+                    strokeDasharray="1"
+                    strokeDashoffset={Math.max(0, 1 - progress)}
                   />
                   <path
                     d={route.path}
                     fill="none"
-                    stroke="#067a6e"
-                    strokeWidth="6"
+                    stroke="#2468df"
+                    strokeWidth="4.4"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     pathLength={1}
@@ -627,30 +584,51 @@ export default function RouteMemory() {
                     strokeDashoffset={Math.max(0, 1 - progress)}
                   />
                   <circle
-                    cx={NODES[0].x}
-                    cy={NODES[0].y}
-                    r="7"
+                    cx={ROUTE_POINTS[0].x}
+                    cy={ROUTE_POINTS[0].y}
+                    r="5"
                     fill="#fff"
-                    stroke="#7b9ab0"
-                    strokeWidth="2.4"
+                    stroke="#2468df"
+                    strokeWidth="2.6"
                   />
-                  <circle
-                    cx={NODES[NODES.length - 1].x}
-                    cy={NODES[NODES.length - 1].y}
-                    r="7"
-                    fill="#fff"
-                    stroke="#7b9ab0"
-                    strokeWidth="2.4"
-                  />
-                  <circle
-                    cx={NODES[NODES.length - 1].x}
-                    cy={NODES[NODES.length - 1].y}
-                    r="2.4"
-                    fill="#7b9ab0"
-                  />
+
+                  <g
+                    className="fc-mem-direction"
+                    data-visible={progress >= 0.78}
+                  >
+                    <path
+                      d="M 357 192 L 402 141"
+                      fill="none"
+                      stroke="#94a3b8"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeDasharray="4 6"
+                    />
+                    <circle
+                      cx="403"
+                      cy="140"
+                      r="3.2"
+                      fill="#94a3b8"
+                    />
+                  </g>
                 </svg>
 
-                {visiblePins.map(({ pin, index, left, top }) => {
+                {MINOR_MARKERS.map((item) => {
+                  const Icon = item.Icon
+                  return (
+                    <span
+                      key={item.id}
+                      className={`fc-mem-minor fc-mem-minor--${item.kind}`}
+                      style={position(item.x, item.y)}
+                      data-visible={progress + 0.0001 >= item.at}
+                      aria-hidden="true"
+                    >
+                      {Icon && <Icon size={13} />}
+                    </span>
+                  )
+                })}
+
+                {visiblePins.map(({ pin, index, left, top, revealed }) => {
                   const Icon = pin.icon
                   const active = activePin === index
                   return (
@@ -660,6 +638,9 @@ export default function RouteMemory() {
                       className="fc-mem-pin"
                       data-id={pin.id}
                       data-active={active}
+                      data-visible={revealed}
+                      tabIndex={revealed ? 0 : -1}
+                      aria-hidden={revealed ? undefined : true}
                       aria-pressed={active}
                       aria-label={
                         zh
@@ -676,9 +657,9 @@ export default function RouteMemory() {
                         className="fc-mem-pin-mark"
                         aria-hidden="true"
                       >
-                        <Icon size={16} />
+                        <Icon size={15} />
                       </span>
-                      {active && (
+                      {active && revealed && (
                         <span
                           className="fc-mem-pin-label"
                           aria-hidden="true"
@@ -698,19 +679,33 @@ export default function RouteMemory() {
                 >
                   <svg
                     viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
+                    width="20"
+                    height="20"
                     style={{ transform: `rotate(${current.angle}deg)` }}
                   >
                     <path
                       d="M12 2.8 19 20.4 12 16.8 5 20.4Z"
                       fill="currentColor"
                       stroke="currentColor"
-                      strokeWidth="1.8"
+                      strokeWidth="1.2"
                       strokeLinejoin="round"
                     />
                   </svg>
                 </div>
+
+                <span
+                  className="fc-mem-north"
+                  aria-hidden="true"
+                >
+                  {zh ? '↑ 北 · 朝向 28°' : '↑ N · Heading 28°'}
+                </span>
+                <span
+                  className="fc-mem-scale"
+                  aria-hidden="true"
+                >
+                  <small>{view === 'near' ? (zh ? '2 米' : '2 m') : zh ? '5 米' : '5 m'}</small>
+                  <i />
+                </span>
               </div>
 
               <div className="fc-mem-transport">
@@ -765,8 +760,8 @@ export default function RouteMemory() {
               </div>
               <p className="fc-mem-hint">
                 {zh
-                  ? '点图钉查看这处记忆；暂停、结束或退到后台时，本次路线即清空。空白处不代表可通行。'
-                  : 'Select a pin to recall that landmark. The current route clears when you pause, end or leave the app. Empty areas do not mean the way is clear.'}
+                  ? '路线会自动回放：走过一处，就标出一处记忆。点图钉可跳转查看；暂停、结束或退到后台时，本次路线即清空。空白处不代表可通行。'
+                  : 'The route plays automatically and marks each memory as it is passed. Select a pin to jump there; the current route clears when you pause, end or leave the app. Empty areas do not mean the way is clear.'}
               </p>
             </div>
           </div>
@@ -785,7 +780,7 @@ export default function RouteMemory() {
               </div>
               <p
                 className="fc-mem-say"
-                aria-live="polite"
+                aria-live={playing && !reducedMotion ? 'off' : 'polite'}
                 aria-atomic="true"
               >
                 “{spoken}”

@@ -106,11 +106,11 @@
 .fc-mem-viewport {
   position: relative;
   isolation: isolate;
-  aspect-ratio: 700 / 440;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   border: 1px solid #d3e0e9;
   border-radius: 16px;
-  background: #f1f6fa;
+  background: #f8fafc;
 }
 .fc-mem-map {
   position: absolute;
@@ -124,20 +124,74 @@
   z-index: 3;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border: 3px solid #fff;
   border-radius: 50%;
-  background: #145f99;
+  background: #2468df;
   color: #fff;
   box-shadow:
-    0 0 0 1px rgba(19, 64, 104, 0.28),
-    0 8px 16px rgba(6, 26, 48, 0.28);
+    0 0 0 1px rgba(19, 64, 104, 0.16),
+    0 6px 14px -4px rgba(8, 28, 50, 0.42);
   pointer-events: none;
   transform: translate(-50%, -50%);
 }
+.fc-mem-walker::before {
+  position: absolute;
+  inset: -11px;
+  z-index: -1;
+  border-radius: 50%;
+  background: rgba(36, 104, 223, 0.12);
+  content: '';
+}
 .fc-mem-walker svg {
   display: block;
+  filter: drop-shadow(0 1px 1px rgba(7, 27, 58, 0.16));
+}
+.fc-mem-minor {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.45);
+  transition:
+    opacity 0.3s ease,
+    transform 0.36s cubic-bezier(0.2, 1.35, 0.4, 1);
+}
+.fc-mem-minor[data-visible='true'] {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.fc-mem-minor--dot {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid #b68700;
+  background: #f7c423;
+  box-shadow: 0 1px 3px rgba(8, 28, 50, 0.25);
+}
+.fc-mem-minor--paw,
+.fc-mem-minor--bike {
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid #fff;
+  box-shadow: 0 4px 9px -3px rgba(8, 28, 50, 0.45);
+}
+.fc-mem-minor--paw {
+  background: #e34e3f;
+}
+.fc-mem-minor--bike {
+  background: #3768c7;
+}
+.fc-mem-direction {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.fc-mem-direction[data-visible='true'] {
+  opacity: 1;
 }
 .fc-mem-pin {
   position: absolute;
@@ -148,8 +202,18 @@
   height: 44px;
   border-radius: 50%;
   background: transparent;
-  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.5);
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s cubic-bezier(0.2, 1.35, 0.4, 1);
   -webkit-tap-highlight-color: transparent;
+}
+.fc-mem-pin[data-visible='true'] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
 }
 .fc-mem-pin:hover,
 .fc-mem-pin:focus-visible {
@@ -158,89 +222,125 @@
 .fc-mem-pin-mark {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1.5px solid #87a9c1;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #fff;
   border-radius: 50%;
-  background: #fff;
-  color: #2b5778;
-  box-shadow: 0 4px 9px rgba(8, 29, 52, 0.2);
+  background: #3768c7;
+  color: #fff;
+  box-shadow:
+    0 5px 11px -4px rgba(8, 28, 50, 0.45),
+    0 1px 2px rgba(8, 28, 50, 0.12);
   transition:
     transform 0.2s,
-    background 0.2s,
-    color 0.2s,
-    border-color 0.2s,
-    box-shadow 0.2s;
+    box-shadow 0.2s,
+    filter 0.2s;
 }
 .fc-mem-pin[data-id='store'] .fc-mem-pin-mark {
-  color: #1e5b94;
+  background: #f58220;
 }
 .fc-mem-pin[data-id='pharmacy'] .fc-mem-pin-mark {
-  color: #087668;
+  background: #0f9b70;
 }
 .fc-mem-pin[data-id='cafe'] .fc-mem-pin-mark {
-  color: #8a4d19;
+  background: #7a5ac8;
 }
 .fc-mem-pin[data-id='building'] .fc-mem-pin-mark {
-  color: #344a85;
+  background: #3768c7;
 }
-.fc-mem-pin:hover .fc-mem-pin-mark {
-  border-color: var(--fc-accent);
-  transform: translateY(-2px);
+.fc-mem-pin:hover .fc-mem-pin-mark,
+.fc-mem-pin:focus-visible .fc-mem-pin-mark {
+  transform: translateY(-2px) scale(1.05);
+  filter: brightness(1.04);
+  box-shadow:
+    0 8px 14px -5px rgba(8, 28, 50, 0.5),
+    0 1px 2px rgba(8, 28, 50, 0.12);
 }
 .fc-mem-pin[data-active='true'] {
   z-index: 7;
 }
 .fc-mem-pin[data-active='true'] .fc-mem-pin-mark {
-  border-color: #fff;
-  background: #08766b;
-  color: #fff;
   box-shadow:
-    0 0 0 4px rgba(130, 247, 223, 0.78),
-    0 7px 14px rgba(7, 23, 45, 0.28);
-  transform: scale(1.06);
+    0 0 0 4px rgba(130, 247, 223, 0.86),
+    0 7px 14px -4px rgba(7, 23, 45, 0.38);
+  transform: scale(1.08);
 }
 .fc-mem-pin-label {
   position: absolute;
-  bottom: calc(100% + 2px);
+  top: calc(100% + 1px);
   left: 50%;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
+  gap: 0;
   width: max-content;
-  max-width: 190px;
-  padding: 7px 12px 8px;
-  border-radius: 12px;
-  background: #0b2238;
-  color: #fff;
-  line-height: 1.25;
+  max-width: 150px;
+  padding: 0 2px;
+  background: transparent;
+  color: #1d3348;
+  line-height: 1.22;
   text-align: center;
   white-space: normal;
   pointer-events: none;
   transform: translateX(-50%);
-  box-shadow: 0 10px 22px -8px rgba(5, 21, 38, 0.55);
-}
-.fc-mem-pin-label::after {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  border: 6px solid transparent;
-  border-top-color: #0b2238;
-  border-bottom-width: 0;
-  content: '';
-  transform: translateX(-50%);
+  text-shadow:
+    0 1px 0 #f8fafc,
+    0 0 4px #f8fafc;
 }
 .fc-mem-pin-label small {
-  color: #82f7df;
-  font-size: calc(11px * var(--font-scale, 1));
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  color: #46647b;
+  font-size: calc(10px * var(--font-scale, 1));
+  font-weight: 560;
+  letter-spacing: 0.02em;
 }
 .fc-mem-pin-label strong {
-  font-size: calc(13px * var(--font-scale, 1));
-  font-weight: 560;
+  color: #1d3348;
+  font-size: calc(12px * var(--font-scale, 1));
+  font-weight: 620;
+}
+.fc-mem-north {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 5;
+  padding: 4px 8px;
+  border: 1px solid #d2dfe9;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #1d3348;
+  font-size: calc(11px * var(--font-scale, 1));
+  font-weight: 580;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.fc-mem-scale {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.84);
+  color: #1d3348;
+  font-size: calc(11px * var(--font-scale, 1));
+  font-weight: 620;
+  line-height: 1.2;
+  pointer-events: none;
+}
+.fc-mem-scale i {
+  display: block;
+  width: 30px;
+  height: 2px;
+  border-radius: 2px;
+  background: #1d3348;
+}
+.fc-mem-viewport[data-view='all'] .fc-mem-scale i {
+  width: 40px;
 }
 .fc-mem-transport {
   display: flex;
@@ -541,31 +641,54 @@
     border-radius: 12px;
   }
   .fc-mem-pin-mark {
-    width: 28px;
-    height: 28px;
+    width: 27px;
+    height: 27px;
   }
   .fc-mem-pin-mark svg {
-    width: 14px;
-    height: 14px;
+    width: 13px;
+    height: 13px;
   }
   .fc-mem-walker {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
+  }
+  .fc-mem-walker::before {
+    inset: -8px;
   }
   .fc-mem-walker svg {
-    width: 15px;
-    height: 15px;
+    width: 17px;
+    height: 17px;
+  }
+  .fc-mem-minor--paw,
+  .fc-mem-minor--bike {
+    width: 21px;
+    height: 21px;
+  }
+  .fc-mem-minor--paw svg,
+  .fc-mem-minor--bike svg {
+    width: 11px;
+    height: 11px;
   }
   .fc-mem-pin-label {
-    max-width: 158px;
-    padding: 6px 9px 7px;
-    border-radius: 10px;
+    max-width: 140px;
+    padding: 0 2px;
   }
   .fc-mem-pin-label small {
-    font-size: calc(10px * var(--font-scale, 1));
+    font-size: calc(9.5px * var(--font-scale, 1));
   }
   .fc-mem-pin-label strong {
-    font-size: calc(12px * var(--font-scale, 1));
+    font-size: calc(11px * var(--font-scale, 1));
+  }
+  .fc-mem-north {
+    top: 8px;
+    left: 8px;
+    padding: 3px 7px;
+    font-size: calc(10px * var(--font-scale, 1));
+  }
+  .fc-mem-scale {
+    bottom: 8px;
+    left: 8px;
+    font-size: calc(10px * var(--font-scale, 1));
   }
   .fc-mem-transport {
     gap: 10px;
@@ -664,10 +787,20 @@ html[data-high-contrast='true'] .fc-mem-recall :focus-visible {
   outline-color: #fff;
 }
 html[data-high-contrast='true'] .fc-mem-pin-label {
-  background: #000;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #fff;
+  text-shadow: none;
 }
-html[data-high-contrast='true'] .fc-mem-pin-label::after {
-  border-top-color: #000;
+html[data-high-contrast='true'] .fc-mem-pin-label small,
+html[data-high-contrast='true'] .fc-mem-pin-label strong {
+  color: #000;
+}
+html[data-high-contrast='true'] .fc-mem-north,
+html[data-high-contrast='true'] .fc-mem-scale {
+  border-color: #000;
+  background: #fff;
+  color: #000;
 }
 html[data-high-contrast='true'] .fc-mem-hint,
 html[data-high-contrast='true'] .fc-mem-steps p,
@@ -698,5 +831,15 @@ html[data-high-contrast='true'] .fc-mem-note {
   }
   .fc-mem-pin-label {
     border: 1px solid CanvasText;
+    background: Canvas;
+    text-shadow: none;
+  }
+  .fc-mem-minor,
+  .fc-mem-north,
+  .fc-mem-scale {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
   }
 }
