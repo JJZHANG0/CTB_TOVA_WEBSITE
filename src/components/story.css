@@ -341,6 +341,16 @@
   border-color: var(--mint-400);
   color: var(--mint-400);
 }
+.shot-switch .shot-auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #9fb5cb;
+  font-size: calc(13px * var(--font-scale, 1));
+}
+.shot-switch .shot-auto:hover {
+  color: var(--mint-400);
+}
 .pocket {
   position: absolute;
   left: 51%;

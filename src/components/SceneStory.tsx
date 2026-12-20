@@ -15,6 +15,7 @@ const screens: [PhoneView, string, string][] = [
   ['safety', '防误触感知', 'Touch protection'],
   ['settings', '设置', 'Settings'],
 ]
+const SCREEN_INTERVAL = 3000
 const clamp = (n: number) => Math.min(1, Math.max(0, n))
 function Signal({ playing = false }: { playing?: boolean }) {
   return (
@@ -27,12 +28,27 @@ function Signal({ playing = false }: { playing?: boolean }) {
 }
 
 function Product({ reveal }: { reveal: number }) {
-  const { language } = useSettings()
+  const { language, reducedMotion } = useSettings()
   const zh = language === 'zh'
   const [screen, setScreen] = useState(0)
+  const [autoPlay, setAutoPlay] = useState(true)
+  const [cycle, setCycle] = useState(0)
+  const visible = reveal >= 0.86
   const pocketOpacity = clamp((reveal - 0.5) / 0.35)
   const copyOpacity = clamp((reveal - 0.58) / 0.32)
   const copyShift = (1 - clamp((reveal - 0.5) / 0.5)) * 48
+  useEffect(() => {
+    if (!visible || !autoPlay || reducedMotion) return
+    const timer = window.setInterval(() => {
+      if (document.hidden) return
+      setScreen((current) => (current + 1) % screens.length)
+    }, SCREEN_INTERVAL)
+    return () => window.clearInterval(timer)
+  }, [autoPlay, cycle, reducedMotion, visible])
+  const choose = (i: number) => {
+    setScreen(i)
+    setCycle((value) => value + 1)
+  }
   return (
     <div className="product-wrap container" inert={reveal < 0.86} aria-hidden={reveal < 0.86}>
       <div className="pocket" style={{ opacity: pocketOpacity }}>
@@ -73,10 +89,30 @@ function Product({ reveal }: { reveal: number }) {
           aria-label={zh ? '浏览 App 截图' : 'Browse app screenshots'}
         >
           {screens.map(([id, cn, en], i) => (
-            <button key={id} onClick={() => setScreen(i)} aria-pressed={i === screen}>
+            <button key={id} onClick={() => choose(i)} aria-pressed={i === screen}>
               {zh ? cn : en}
             </button>
           ))}
+          {!reducedMotion && (
+            <button
+              type="button"
+              className="shot-auto"
+              onClick={() => setAutoPlay((value) => !value)}
+              aria-label={
+                autoPlay
+                  ? zh
+                    ? '暂停自动切换屏幕'
+                    : 'Pause automatic screen rotation'
+                  : zh
+                    ? '继续自动切换屏幕'
+                    : 'Resume automatic screen rotation'
+              }
+              title={zh ? (autoPlay ? '暂停自动切换' : '继续自动切换') : autoPlay ? 'Pause auto-switch' : 'Resume auto-switch'}
+            >
+              {autoPlay ? <Pause size={13} fill="currentColor" aria-hidden="true" /> : <Play size={13} fill="currentColor" aria-hidden="true" />}
+              <span>{autoPlay ? (zh ? '暂停' : 'Pause') : zh ? '继续' : 'Play'}</span>
+            </button>
+          )}
         </div>
         <div className="actions">
           <Link className="button button--mint" to="/features">
