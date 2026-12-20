@@ -39,7 +39,7 @@ type ViewMode = 'near' | 'all'
 
 const MAP_WIDTH = 600
 const MAP_HEIGHT = 450
-const PLAY_MS = 14000
+const PLAY_MS = 12000
 const LOOP_HOLD_MS = 1700
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
@@ -80,21 +80,35 @@ function buildRoute(points: Point[]) {
 
 const route = buildRoute(ROUTE_POINTS)
 
-const WALLS: { d: string; at: number }[] = [
-  { d: 'M 74 64 H 252 V 112 H 185 V 148', at: 0.72 },
-  { d: 'M 405 56 H 555 V 102 H 505 V 132', at: 0.9 },
-  { d: 'M 86 154 H 168 V 204 H 112', at: 0.72 },
-  { d: 'M 188 182 H 252 V 145', at: 0.68 },
-  { d: 'M 508 170 H 580 V 240 H 528 V 210', at: 0.94 },
-  { d: 'M 528 270 H 592 V 360 H 520 V 334 H 560', at: 0.93 },
-  { d: 'M 215 350 H 365 V 300 H 322', at: 0.34 },
-  { d: 'M 70 270 H 158 V 238 H 102', at: 0.24 },
-  { d: 'M 400 300 H 460 V 350 H 420', at: 0.9 },
+const WALLS: { id: string; d: string; outlineAt: number; solidAt: number }[] = [
+  { id: 'wall-1', d: 'M 74 64 H 252 V 112 H 185 V 148', outlineAt: 0.715, solidAt: 0.74 },
+  { id: 'wall-2', d: 'M 405 56 H 555 V 102 H 505 V 132', outlineAt: 0.86, solidAt: 0.885 },
+  { id: 'wall-3', d: 'M 86 154 H 168 V 204 H 112', outlineAt: 0.68, solidAt: 0.705 },
+  { id: 'wall-4', d: 'M 188 182 H 252 V 145', outlineAt: 0.57, solidAt: 0.61 },
+  { id: 'wall-5', d: 'M 508 170 H 580 V 240 H 528 V 210', outlineAt: 0.925, solidAt: 0.95 },
+  { id: 'wall-6', d: 'M 528 270 H 592 V 360 H 520 V 334 H 560', outlineAt: 0.915, solidAt: 0.94 },
+  { id: 'wall-7', d: 'M 215 350 H 365 V 300 H 322', outlineAt: 0.12, solidAt: 0.17 },
+  { id: 'wall-8', d: 'M 70 270 H 158 V 238 H 102', outlineAt: 0.21, solidAt: 0.235 },
+  { id: 'wall-9', d: 'M 400 300 H 460 V 350 H 420', outlineAt: 0.885, solidAt: 0.91 },
 ]
 
-const PILLARS = [
-  { x: 266, y: 228, width: 17, height: 20, at: 0.77 },
-  { x: 292, y: 236, width: 17, height: 21, at: 0.84 },
+const PILLARS: {
+  id: string
+  x: number
+  y: number
+  width: number
+  height: number
+  outlineAt: number
+  solidAt: number
+}[] = [
+  { id: 'pillar-1', x: 266, y: 228, width: 17, height: 20, outlineAt: 0.7, solidAt: 0.735 },
+  { id: 'pillar-2', x: 292, y: 236, width: 17, height: 21, outlineAt: 0.76, solidAt: 0.79 },
+]
+
+const STOPS = [
+  { at: 0.17, hold: 900, obstacles: ['wall-7'] },
+  { at: 0.61, hold: 1300, obstacles: ['wall-4'] },
+  { at: 0.735, hold: 1050, obstacles: ['pillar-1'] },
 ]
 
 const MINOR_MARKERS: {
@@ -286,11 +300,16 @@ export default function RouteMemory() {
   }, [reducedMotion])
 
   const playing = !reducedMotion && inView && autoLoop
+  const activeStop = playing
+    ? STOPS.find((stop) => Math.abs(progress - stop.at) < 0.00005) ?? null
+    : null
 
   useEffect(() => {
     if (!playing) return
     let last = performance.now()
-    let hold = 0
+    let loopHold = 0
+    let stopHold = 0
+    let stopCursor = STOPS.findIndex((stop) => stop.at > progressRef.current + 0.0005)
     const timer = window.setInterval(() => {
       const now = performance.now()
       if (document.hidden || !inViewRef.current) {
@@ -299,18 +318,32 @@ export default function RouteMemory() {
       }
       const delta = Math.min(now - last, 160)
       last = now
-      if (hold > 0) {
-        hold -= delta
-        if (hold <= 0) {
+      if (loopHold > 0) {
+        loopHold -= delta
+        if (loopHold <= 0) {
           progressRef.current = 0
           setProgress(0)
+          stopCursor = 0
         }
         return
       }
-      const next = Math.min(1, progressRef.current + delta / PLAY_MS)
+      if (stopHold > 0) {
+        stopHold -= delta
+        return
+      }
+      let next = Math.min(1, progressRef.current + delta / PLAY_MS)
+      while (stopCursor >= 0 && stopCursor < STOPS.length) {
+        const stop = STOPS[stopCursor]
+        if (next < stop.at) break
+        next = stop.at
+        stopHold = stop.hold
+        stopCursor += 1
+        break
+      }
       progressRef.current = next
       setProgress(next)
-      if (next >= 1) hold = LOOP_HOLD_MS
+      if (stopHold > 0) return
+      if (next >= 1) loopHold = LOOP_HOLD_MS
     }, 40)
     return () => window.clearInterval(timer)
   }, [playing])
@@ -484,8 +517,8 @@ export default function RouteMemory() {
                 role="group"
                 aria-label={
                   zh
-                    ? '二维相对地图示意：行人沿蓝线走过路线，沿途的标牌与地标会依次在附近出现'
-                    : 'Illustrative 2D relative map: a walker follows the blue route and nearby signs and landmarks appear along the way'
+                    ? '二维相对地图示意：行人沿蓝线走过路线，遇到障碍会停下识别，沿途的标牌与地标会依次在附近出现'
+                    : 'Illustrative 2D relative map: a walker follows the blue route, pauses to recognise obstacles and reveals nearby signs and landmarks along the way'
                 }
               >
                 <svg
@@ -508,6 +541,34 @@ export default function RouteMemory() {
                         fill="#dbe6ef"
                       />
                     </pattern>
+                    {WALLS.map((wall) => (
+                      <mask
+                        key={`mask-${wall.id}`}
+                        id={`mem-wall-outline-${wall.id}`}
+                        maskUnits="userSpaceOnUse"
+                        x="0"
+                        y="0"
+                        width={MAP_WIDTH}
+                        height={MAP_HEIGHT}
+                      >
+                        <path
+                          d={wall.d}
+                          fill="none"
+                          stroke="#fff"
+                          strokeWidth="18"
+                          strokeLinecap="square"
+                          strokeLinejoin="miter"
+                        />
+                        <path
+                          d={wall.d}
+                          fill="none"
+                          stroke="#000"
+                          strokeWidth="13"
+                          strokeLinecap="square"
+                          strokeLinejoin="miter"
+                        />
+                      </mask>
+                    ))}
                   </defs>
                   <rect
                     width={MAP_WIDTH}
@@ -521,44 +582,79 @@ export default function RouteMemory() {
                     opacity="0.65"
                   />
 
-                  {WALLS.map((wall) => (
-                    <g
-                      key={wall.d}
-                      className="fc-mem-wall"
-                      data-visible={progress + 0.0001 >= wall.at}
-                      fill="none"
-                      strokeLinecap="square"
-                      strokeLinejoin="miter"
-                    >
-                      <path
-                        d={wall.d}
-                        stroke="#9cafc2"
-                        strokeWidth="18"
-                      />
-                      <path
-                        d={wall.d}
-                        stroke="#dce6ef"
-                        strokeWidth="14"
-                      />
-                    </g>
-                  ))}
+                  {WALLS.map((wall) => {
+                    const outline = progress + 0.0001 >= wall.outlineAt
+                    const solid = progress + 0.0001 >= wall.solidAt
+                    const scanning = activeStop?.obstacles.includes(wall.id) ?? false
+                    return (
+                      <g
+                        key={wall.id}
+                        className="fc-mem-wall"
+                        data-outline={outline}
+                        data-solid={solid}
+                        data-scanning={scanning}
+                      >
+                        <rect
+                          className="fc-mem-wall-outline"
+                          x="0"
+                          y="0"
+                          width={MAP_WIDTH}
+                          height={MAP_HEIGHT}
+                          fill="#8ea2b5"
+                          mask={`url(#mem-wall-outline-${wall.id})`}
+                        />
+                        <g
+                          className="fc-mem-wall-body"
+                          fill="none"
+                          strokeLinecap="square"
+                          strokeLinejoin="miter"
+                        >
+                          <path
+                            d={wall.d}
+                            stroke="#9cafc2"
+                            strokeWidth="18"
+                          />
+                          <path
+                            d={wall.d}
+                            stroke="#dce6ef"
+                            strokeWidth="14"
+                          />
+                        </g>
+                      </g>
+                    )
+                  })}
 
-                  {PILLARS.map((pillar) => (
-                    <rect
-                      key={`${pillar.x}-${pillar.y}`}
-                      className="fc-mem-pillar"
-                      data-visible={progress + 0.0001 >= pillar.at}
-                      x={pillar.x}
-                      y={pillar.y}
-                      width={pillar.width}
-                      height={pillar.height}
-                      rx="3"
-                      fill="#edf2f7"
-                      stroke="#8ea2b5"
-                      strokeWidth="1.4"
-                      strokeDasharray="3 2.4"
-                    />
-                  ))}
+                  {PILLARS.map((pillar) => {
+                    const outline = progress + 0.0001 >= pillar.outlineAt
+                    const solid = progress + 0.0001 >= pillar.solidAt
+                    const scanning = activeStop?.obstacles.includes(pillar.id) ?? false
+                    return (
+                      <g
+                        key={pillar.id}
+                        className="fc-mem-pillar"
+                        data-outline={outline}
+                        data-solid={solid}
+                        data-scanning={scanning}
+                      >
+                        <rect
+                          className="fc-mem-pillar-outline"
+                          x={pillar.x}
+                          y={pillar.y}
+                          width={pillar.width}
+                          height={pillar.height}
+                          rx="4"
+                        />
+                        <rect
+                          className="fc-mem-pillar-body"
+                          x={pillar.x}
+                          y={pillar.y}
+                          width={pillar.width}
+                          height={pillar.height}
+                          rx="3"
+                        />
+                      </g>
+                    )
+                  })}
 
                   <path
                     d={route.path}
@@ -673,6 +769,7 @@ export default function RouteMemory() {
 
                 <div
                   className="fc-mem-walker"
+                  data-hesitating={activeStop !== null}
                   style={walkerStyle}
                   aria-hidden="true"
                 >
@@ -692,6 +789,14 @@ export default function RouteMemory() {
                   </svg>
                 </div>
 
+                <span
+                  className="fc-mem-scan-status"
+                  data-visible={activeStop !== null}
+                  aria-hidden="true"
+                >
+                  <i />
+                  {zh ? 'TOVA 识别：前方障碍' : 'TOVA: obstacle ahead'}
+                </span>
                 <span
                   className="fc-mem-north"
                   aria-hidden="true"
@@ -759,8 +864,8 @@ export default function RouteMemory() {
               </div>
               <p className="fc-mem-hint">
                 {zh
-                  ? '路线会自动回放：走过一处，就标出一处记忆。点图钉可跳转查看；暂停、结束或退到后台时，本次路线即清空。空白处不代表可通行。'
-                  : 'The route plays automatically and marks each memory as it is passed. Select a pin to jump there; the current route clears when you pause, end or leave the app. Empty areas do not mean the way is clear.'}
+                  ? '路线会自动回放：遇到障碍前会短暂停留并识别，走过一处再标出一处记忆。点图钉可跳转查看；暂停、结束或退到后台时，本次路线即清空。空白处不代表可通行。'
+                  : 'The route plays automatically, pausing briefly to recognise obstacles before marking each memory as it is passed. Select a pin to jump there; the current route clears when you pause, end or leave the app. Empty areas do not mean the way is clear.'}
               </p>
             </div>
           </div>
