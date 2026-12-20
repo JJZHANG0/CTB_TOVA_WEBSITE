@@ -70,7 +70,6 @@ const team: Member[] = [
   },
 ]
 
-const AUTO_SWING_VELOCITY = 2.24
 const MAX_ANGLE = 1.02
 const MAX_STRETCH = 64
 const MIN_STRETCH = -14
@@ -373,12 +372,19 @@ function Badge({
     onFlip()
     if (reducedMotion) return
 
-    // The lanyard swings and twists in sync with the flip itself, then keeps
-    // decaying into a calm pendulum instead of starting only after the turn.
-    const direction = flipped ? -1 : 1
-    current.velocity = direction * AUTO_SWING_VELOCITY
-    current.stretchVelocity = 22
-    startSwing()
+    // Flipping is a clean turn with the card: stop any drag/swing motion and
+    // restart from a straight lanyard instead of kicking off a new pendulum.
+    cancelAnimationFrame(current.frame)
+    current.frame = 0
+    current.dragging = false
+    current.pointerId = -1
+    current.angle = 0
+    current.velocity = 0
+    current.stretch = 0
+    current.stretchVelocity = 0
+    current.tilt = 0
+    current.tiltVelocity = 0
+    applyPose()
   }
 
   const name = zh ? member.nameZh : member.nameEn
